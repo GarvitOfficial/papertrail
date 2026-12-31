@@ -145,11 +145,14 @@ for k in order:
           + (f"  OR {e['or']:.2f} ({e['or_lo']:.2f}-{e['or_hi']:.2f})" if 'or' in e else ""))
 
 # ------------------------------------------------------------------ table
+def grp(x):
+    return f"{int(round(x)):,}"
+
 rows = []
 for k in order:
     e = res["features"][k]
     if e["kind"] == "count":
-        rows.append(f"{e['label']} & {e['pooled_w']:.0f} & {e['pooled_l']:.0f} & "
+        rows.append(f"{e['label']} & {grp(e['pooled_w'])} & {grp(e['pooled_l'])} & "
                     f"{e['median_std_diff']:+.3f} & {e['lo']:+.3f} to {e['hi']:+.3f} \\\\")
     else:
         rows.append(f"{e['label']} & {100*e['share_w']:.1f}\\% & {100*e['share_l']:.1f}\\% & "
@@ -159,7 +162,7 @@ tab = r"""\begin{table*}[t]
 \centering
 \small
 \caption{The profile of a winner, computed inside events. Each comparison is
-made within an event and then summarised across the %d events that contain
+made within an event and then summarised across the %s events that contain
 both classes and at least %d rows, so that a difference between events cannot
 produce the pattern. Counts show the median value in each group and the
 standardised winner-minus-other difference, with a 95\%% interval from a
@@ -180,7 +183,7 @@ every one of these effects is small.}
 \bottomrule
 \end{tabular}
 \end{table*}
-""" % (res["n_events"], MIN_ROWS,
+""" % (grp(res["n_events"]), MIN_ROWS,
        "\n".join(r for k, r in zip(order, rows) if res["features"][k]["kind"] == "count"),
        "\n".join(r for k, r in zip(order, rows) if res["features"][k]["kind"] == "flag"))
 open("tabs/tab_profile.tex", "w").write(tab)

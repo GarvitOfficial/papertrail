@@ -1,0 +1,6 @@
+# LaTeX build products
+paper.aux
+paper.log
+paper.out
+paper.toc
+*.synctex.gz
