@@ -32,10 +32,9 @@ flowchart LR
     A["Public corpus<br/>101,682 rows"] --> B["Build step"] --> C["derived.csv<br/>99,647 x 23"]
     C --> D["Page<br/>features"]
     C --> E["Event<br/>features"]
-    D --> F["Event-grouped CV<br/>whole events held out"]
+    D --> F["Event-grouped CV"]
     E --> F
-    F --> G["Decomposition"]
-    G --> H["Paper<br/>results<br/>figures"]
+    F --> G["Decomposition<br/>+0.123 pooled<br/>+0.029 within"]
 ```
 
 ## What the models show
