@@ -11,7 +11,7 @@
   <a href="docs/DATASET_CARD.md"><img alt="Data licence" src="https://img.shields.io/badge/data-CC%20BY%204.0-b03a12?style=flat-square"></a>
 </p>
 
-A submission's page carries a real but small signal. Most of what looks like skill in predicting a win is the event, not the page. This repository is the audit behind that sentence: 99,647 public submissions from 4,915 hackathons between 2010 and 2026, ten page features, a winner label, and models scored with whole events held out.
+A submission's page carries a real but small signal. Most of what looks like skill in predicting a win is the event, not the page. This repository is the audit behind that sentence: 99,647 public submissions from 4,915 hackathons between 2010 and 2026, with every model scored by holding out whole events. The source corpus records 151 columns for each submission; the study uses the ten page-level features, the event metadata and the label, which is what the released table carries in 23 columns, and it sets the corpus's 64 rubric and annotation columns aside after a leakage screen.
 
 ## The result
 
