@@ -29,17 +29,13 @@ Adding event metadata buys twelve points of pooled AUC and three points inside e
 
 ```mermaid
 flowchart LR
-    A["Public corpus<br/>101,682 rows"] --> B["Build step<br/>dedupe · label · rule-based flags"]
-    B --> C["derived.csv<br/>99,647 × 23"]
-    C --> D["Page features<br/>images · story · tags · links"]
-    C --> E["Event features<br/>size · prizes · theme · year"]
-    D --> F["Event-grouped CV<br/>5 folds, whole events held out"]
+    A["Public corpus<br/>101,682 rows"] --> B["Build step"] --> C["derived.csv<br/>99,647 x 23"]
+    C --> D["Page<br/>features"]
+    C --> E["Event<br/>features"]
+    D --> F["Event-grouped CV<br/>whole events held out"]
     E --> F
-    F --> G["Page model<br/>0.613 pooled"]
-    F --> H["Page + event model<br/>0.735 pooled"]
-    G --> I["Decomposition<br/>+0.123 pooled · +0.029 within"]
-    H --> I
-    I --> J["paper.pdf · results.json · figs/"]
+    F --> G["Decomposition"]
+    G --> H["Paper<br/>results<br/>figures"]
 ```
 
 ## What the models show
