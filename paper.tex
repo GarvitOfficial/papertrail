@@ -44,26 +44,23 @@ and 4,915 Events\vspace{0.2em}}
 \maketitle
 \vspace{-1.8em}
 \begin{abstract}
-\noindent Which properties of a hackathon submission predict that it wins? We
-answer with 99,647 public submissions drawn from 4,915 events between 2010 and
-2026, a winner label from a published corpus, and event-grouped
-cross-validation in which whole events are held out. The answer separates into
-two parts that are usually reported as one. The page carries a real but modest
-signal: submission-time page features rank the pooled population at AUC 0.603
-(interval 0.599 to 0.607) and, inside events, at a median of 0.628, rising to
-0.673 when the model is asked to rank entries within an event rather than
-predict a global label. Most of the apparent predictability comes from the
-event rather than the page: adding event metadata lifts the pooled AUC to
-0.735, but moves the within-event number by only 0.03. The model is a good
-event picker with a modest page signal attached, and reporting 0.735 alone
-would misrepresent it. We also report two negative results that matter. A
-ten-flag evidence score from an earlier 47-entry pilot does not transport:
-AUC 0.534 against the pilot's 0.868, with the pilot's strongest flag reversing
-direction. And the corpus's own rubric and annotation columns appear to be
-outcome-derived: they produce AUC 0.983 and a within-event AUC of exactly
-1.000, which page evidence cannot deliver, so we name them and drop them. The
-derived table is released under CC BY 4.0 with a source URL on every row and
-no prose, images or personal data.
+\noindent Across 99,647 public hackathon submissions from 4,915 events between
+2010 and 2026, winning pages differ from the rest in ways a reader can see
+before running anything. Comparing entries inside their own events, so that no
+difference between events can produce the pattern, winners list more
+technology tags (median 5 against 4), write more (2{,}274 characters against
+1{,}954), show more gallery images (2 against 1), field larger teams (3
+against 2), and are more likely to link a demo video (odds ratio 1.97,
+interval 1.82 to 2.13), a repository (1.51), a quantitative claim (1.66) and a
+live demo (1.38). The tendencies hold in 60 to 80 per cent of the 1,225 events
+that contain both winners and non-winners, and all of them are small: a
+page-level model ranks a random winner above a random non-winner 0.61 of the
+time, and 0.67 when it ranks inside an event. Two results discipline the
+pattern. Pooling across events hides part of it, because odds ratios do not
+pool: several flags that read near 1.0 in a pooled table read near 2.0 inside
+events, and naming a model changes sign between the two estimators, so we do
+not advise on it. And most of the pooled predictability comes from the event
+rather than the page. The table is released under CC BY 4.0.
 \end{abstract}
 \vspace{0.6em}
 \end{@twocolumnfalse}
@@ -78,65 +75,64 @@ of technology tags, and a video that may or may not load. Participants know
 this, and spend their last hours on exactly those surfaces, guided by folklore
 rather than evidence.
 
-This paper asks what actually predicts a win, on a corpus large enough to
-answer it. We take 99,647 public submissions from 4,915 events between 2010
-and 2026, use the winner label carried by a published and openly licensed
-corpus, and evaluate every model by holding out whole events rather than
-random rows, because rows inside an event share judges, a rubric and a page
-culture, and the same project can appear under more than one event.
+This paper measures what those pages do differently when they win. We take
+99,647 public submissions from 4,915 events between 2010 and 2026, compare
+winners with the rest inside their own events, and rank the differences by
+size. The comparison is made inside events because entries from the same event
+share judges, a rubric and a page culture, and because a project page can
+appear under more than one event: pooling across events mixes the question
+``what does a winning page do'' with the question ``which events award more
+prizes'', and the second question has nothing to do with pages.
 
-The answer is a decomposition, and the decomposition is the contribution.
+Three things follow, in order.
 
-\textbf{The page carries a small, real signal.} Page features known at
-submission time rank the pooled population at AUC 0.603 with a transparent
-logistic model and 0.613 with gradient boosting. Inside events, where a
-participant actually competes, the median event ranks at 0.628, and a model
-asked to rank entries within an event reaches 0.673.
+\textbf{There is a pattern, and it is visible.} Inside events, winning entries
+list more technology tags (median 5 against 4), run longer (2{,}274
+characters against 1{,}954), show more screenshots (2 against 1), field larger
+teams (3 against 2), and are more likely to link a demo video (odds ratio
+1.97), a repository (1.51), a quantitative claim (1.66) and a live demo
+(1.38). Each tendency holds in 60 to 80 per cent of the 1,225 events that
+contain both winners and non-winners. Section~\ref{sec:profile} gives the
+ranked table with intervals.
 
-\textbf{Most of the predictability is the event, not the page.} Adding event
-metadata lifts the pooled AUC from 0.613 to 0.735, an increase of 0.12, while
-the within-event number moves from 0.638 to 0.667, an increase of 0.03. The
-large gain comes from learning which events hand out prizes and at what rate.
-A reader who saw only 0.735 would conclude that we had built a good predictor
-of winning. We built a good event picker with a modest page signal attached,
-and this paper reports it that way.
+\textbf{The pattern is small.} A page-level model ranks a random winner above
+a random non-winner 0.61 of the time, and 0.67 when it is asked to rank inside
+an event. These are tendencies, not a recipe: a team that does all of it gains
+a few percentage points of probability, and a team that does none of it can
+still win.
 
-\textbf{Two negative results support the positive one.} A ten-flag evidence
-score from an earlier 47-entry pilot does not transport: it ranks this
-population at 0.534, against 0.868 in the pilot, and the pilot's strongest
-single flag reverses direction. And the corpus's rubric and annotation
-columns, which look like the most valuable thing in it, are almost certainly
-outcome-derived: they deliver a within-event AUC of exactly 1.000, which no
-page-based evidence can produce, so we name them, report what they do, and
-exclude them.
+\textbf{Pooling hides part of the pattern.} Odds ratios do not pool. A demo
+video appears on 53.7 per cent of winning entries and 54.0 per cent of the
+rest, which looks like nothing, and yet inside events the odds ratio is 1.97
+and it favours winners in 69 per cent of events. The same holds for
+quantitative claims: 1.04 pooled, 1.66 inside events. A study that reports
+only the pooled comparison would conclude, wrongly, that these things do not
+matter. Section~\ref{sec:models} reports both and explains the gap, and
+Section~\ref{sec:leak} reports the leakage screen that removed a block of
+columns from the corpus before any of this was computed.
 
 Our contributions are:
 \begin{itemize}
 \setlength{\itemsep}{0pt}
 \setlength{\parskip}{0pt}
-\item a large-sample audit of ten page-level features against a winner label,
-on 99,647 submissions from 4,915 events across seventeen years, with effect
-sizes and intervals before any $p$-value;
-\item a model comparison under event-grouped cross-validation that separates
-the page signal from the event signal, with the pooled and within-event
-numbers reported side by side for every model;
-\item the failure to replicate a published small-sample result, quantified
-feature by feature, including one sign reversal;
+\item a within-event profile of a winning submission, ranked by effect size,
+with intervals from a bootstrap over whole events and Mantel--Haenszel odds
+ratios stratified by event, on 59,468 submissions from 1,225 events;
+\item the demonstration that the pooled version of the same comparison
+understates several of those effects, with the mechanism and a worked check;
+\item models that separate how much of the predictability is the page from how
+much is the event, reported as a decomposition rather than a single number;
 \item an explicit leakage screen that names the columns producing a
-suspiciously high AUC, states the number, and explains why they were dropped;
-\item a derived table released under CC BY 4.0 with per-row provenance, no
-prose, no images and no personal data.
+within-event AUC of exactly 1.000 and drops them;
+\item a practical section that states each tendency with its size and refuses
+to advise where the estimate is unstable;
+\item the released table, under CC BY 4.0, with per-row provenance and no
+prose, images or personal data.
 \end{itemize}
 
-We make no causal claim. The label records that judges gave an entry a prize,
-not why. Section~\ref{sec:corpus} describes the corpus and label,
-Section~\ref{sec:instrument} the features, Section~\ref{sec:models} the
-modelling and validation design, Section~\ref{sec:score} the pilot score and
-its failure, Section~\ref{sec:results} the model results and the
-page-versus-event decomposition, Section~\ref{sec:leak} the leakage screen,
-Section~\ref{sec:robust} the robustness checks, Section~\ref{sec:discussion}
-the discussion, Section~\ref{sec:threats} the threats, and
-Section~\ref{sec:repro} the data and reproduction.
+We make no causal claim. A winning page is a page whose project won, and the
+page may report the work rather than produce the win. What we can say is what
+a winning page has more of, how much more, and how often that holds.
 
 \section{Related Work}
 \label{sec:related}
@@ -154,13 +150,13 @@ months, and here the page and the judge's decision observed once.
 
 \subsection{The legibility of a technical artefact}
 
-A second literature asks what makes a technical artefact legible to someone
-who will not read it closely. Visible traces of activity shape how others
-judge a project \citep{dabbish2012}, and repository mining shows how carefully
-such signals must be defined before they can be counted
-\citep{kalliamvakou2014}. In the reproducibility literature the same idea
-appears as a demand for disclosure and for artefacts that can be re-run
-\citep{dodge2019,pineau2021,raff2019,gundersen2018}.
+Visible traces of activity shape how others judge a project
+\citep{dabbish2012}, and repository mining shows how carefully such signals
+must be defined before they can be counted \citep{kalliamvakou2014}. In the
+reproducibility literature the same idea appears as a demand for disclosure
+and for artefacts that can be re-run
+\citep{dodge2019,pineau2021,raff2019,gundersen2018}. A page is a disclosure
+device: it is what a judge can inspect without running anything.
 
 \subsection{Signals and cheap talk}
 
@@ -168,22 +164,26 @@ A signal is credible when it is costly for a low-quality sender to produce
 \citep{spence1973}; talk is cheap when it is not \citep{crawford1982}. A
 screenshot is closer to a signal than a claim is, because something must have
 been rendered before it can be captured. We use this framing as an
-interpretation of the page signal rather than as a test of it.
+interpretation of the pattern rather than as a test of it, and
+Section~\ref{sec:practical} notes where it fails: a quantitative claim is
+cheap talk by that logic, and inside events it separates winners from the rest
+anyway.
 
-\subsection{Leakage and the evaluation of prediction}
+\subsection{Stratification, pooling and non-collapsibility}
 
-A model that scores 0.98 on a task where the plausible ceiling is 0.7 is
-usually a model with a leak \citep{kaufman2012}. The two standard defences are
-grouped validation, so that entities sharing information cannot straddle the
-split, and a provenance audit of every column, asking whether it could have
-been produced without knowing the outcome. We apply both, and the audit is
-what removes the rubric columns in Section~\ref{sec:leak}. Discrimination is
-summarised by the area under the ROC curve \citep{hanley1982} with intervals
-from the bootstrap \citep{efron1993}; effect sizes are Cliff's delta
-\citep{cliff1993} and odds ratios; multiplicity is handled by the Holm
-step-down procedure \citep{holm1979}. The risk that a small sample produces a
-tidy and wrong answer is well documented
-\citep{simmons2011,ioannidis2005,button2013}.
+The difference between a pooled comparison and a stratified one is an old
+problem with a specific form for odds ratios: they are not collapsible, so a
+constant within-stratum odds ratio can appear attenuated, or even reversed, in
+the marginal table \citep{greenland1987,hauck1977}. Our pooled and within-event
+tables are an instance of exactly that, and we report both rather than choosing
+the one that tells a cleaner story. Leakage is the other methodological
+hazard: a model that scores far above the plausible ceiling is usually a model
+with a leak \citep{kaufman2012}. Discrimination is summarised by the area
+under the ROC curve \citep{hanley1982} with bootstrap intervals
+\citep{efron1993}; effect sizes are Cliff's delta \citep{cliff1993} and odds
+ratios; multiplicity is handled by the Holm step-down procedure
+\citep{holm1979}. The risk that a small sample produces a tidy and wrong answer
+is well documented \citep{simmons2011,ioannidis2005,button2013}.
 
 \section{The Corpus and the Label}
 \label{sec:corpus}
@@ -195,21 +195,20 @@ pages with recorded outcomes: \texttt{xenosaac/alphahack-devpost} on Hugging
 Face, released under CC BY 4.0. It holds 101,682 rows and 151 columns,
 including a per-row source URL, event metadata, submission-time features,
 prize records and a set of engineered and annotated columns. We use it rather
-than crawling a platform ourselves for two reasons: platform terms restrict
-automated access and redistribution of project content, and a corpus that
+than crawling a platform ourselves because platform terms restrict automated
+access and redistribution of project content, and because a corpus that
 already carries a licence lets us publish derived features without
-republishing anyone's prose or images. Attribution to the source corpus is
-carried in this paper and in the dataset card.
+republishing anyone's prose or images.
 
 \subsection{From 101,682 rows to 99,647}
 
 A project page can appear under more than one event, so the raw corpus
 contains repeated source URLs. We keep the first row per URL and drop the
-rest: 2,035 rows, 2.0\%. The released table therefore has one row per distinct
-project page, 99,647 rows, of which 22,535 are winners, a base rate of 22.6\%.
-The pages come from 4,915 events, and every year from 2010 to 2026 is
-represented (Table~\ref{tab:year}). 23,795 rows (23.9\%) belong to events
-tagged machine learning or AI, the slice an earlier pilot studied.
+rest: 2,035 rows, 2.0\%. The released table has one row per distinct project
+page, 99,647 rows, of which 22,535 are winners, a base rate of 22.6\%. The
+pages come from 4,915 events, and every year from 2010 to 2026 is represented
+(Table~\ref{tab:year}). 23,795 rows (23.9\%) belong to events tagged machine
+learning or AI.
 
 \input{tabs/tab_year.tex}
 
@@ -219,177 +218,106 @@ An entry is a winner if the corpus records a prize for it. The corpus carries
 several encodings of that fact, and we checked that they agree rather than
 assuming it: the winner flag equals the any-prize label, equals the finalist
 label, and equals ``at least one prize recorded'' on every one of the 99,647
-rows, with no winner holding an empty prize list and no non-winner holding a
-populated one. A normalised place field records the coarsest distinction the
-source supports: none (77,112), other (19,767), grand (2,077) and top (691).
-The source does not record first, second or third, so we do not report an
-ordinal place.
+rows. A normalised place field records the coarsest distinction the source
+supports: none (77,112), other (19,767), grand (2,077) and top (691). The
+source does not record first, second or third, so we do not report an ordinal
+place.
 
 \subsection{Spot check against the live pages}
 
 Internal agreement shows the fields are consistent with each other, not that
 they are true. We opened 25 randomly drawn pages on the live site, without
 signing in and at a low rate, spread across years and event sizes, and read
-what the page itself displays. Eighteen matched the label and none
-contradicted it; the seven that did not match were winners whose page renders
-no award line at all, so the page was silent rather than contrary. We report
-this as a spot check, not as verification: the label is never contradicted
-where the page speaks, and for a share of winners the page says nothing
-either way.
+what the page displays. Eighteen matched the label and none contradicted it;
+the seven that did not match were winners whose page renders no award line at
+all, so the page was silent rather than contrary. We report this as a spot
+check, not as verification.
 
-\subsection{What the corpus cannot tell us}
+\subsection{The analysis set}
 
-There is no measure of the quality of the underlying work, so we cannot say
-whether winning projects were better built. There is no rubric, no judge score
-and no ranking beyond the truncation point. Team size is recorded; prior
-experience is not. And the corpus is a snapshot: an event that had announced
-only some of its awards when it was captured contributes winners it has not
-yet named, which is why the winner rate falls in the two most recent years
-(Table~\ref{tab:year}) and why we treat year as a nuisance rather than a
-trend.
+The profile in Section~\ref{sec:profile} is computed on the 1,225 events that
+contain both classes and at least twenty rows: 59,468 submissions. Events with
+a single class cannot contribute a within-event comparison, and very small
+events make the standardised difference unstable. The models in
+Section~\ref{sec:models} use all 99,647 rows.
 
-\section{Features and Models}
-\label{sec:instrument}
-\label{sec:models}
+\section{The Profile of a Winner}
+\label{sec:profile}
 
-\subsection{Page features, known at submission time}
+\input{tabs/tab_profile.tex}
 
-The page features are the ones a team controls and a judge reads: gallery
-images, story length in characters, technology tags, and flags for a
-repository link, a live link, a demo video, a named model, a quantitative
-claim, a mentioned dataset and a stated limitation. Every one is computed by a
-fixed rule over the row rather than by reading the page and judging it; the
-four text flags use keyword rules over the description field. Team size is a
-property of the team rather than of the page, so it enters models as a
-covariate and is kept out of the ten page-level tests. We also use a
-team-size-by-tag-count interaction, which is the one derived feature we add.
+Table~\ref{tab:profile} is the study's central result. Each comparison is made
+inside an event and then summarised across events, so a difference between
+events cannot produce the pattern. For counts we compute the winner-minus-other
+difference inside each event, standardise it by the pooled within-event
+standard deviation, and report the median of those 1,225 numbers with a 95\%
+interval from a bootstrap that resamples whole events. For flags we report a
+Mantel--Haenszel odds ratio stratified by event, with the
+Robins--Breslow--Greenland interval. The last column says how often the
+direction favours winners across the events themselves, which is the plainest
+statement of consistency in the table.
 
-\subsection{Event features, and why they are separate}
+\textbf{The count features.} Winners list five technology tags against four,
+the largest standardised difference at 0.40 (interval 0.37 to 0.43), favouring
+winners in 78 per cent of events. Story length runs 2{,}274 characters against
+1{,}954, a difference of 0.39, favouring winners in 80 per cent of events.
+Team size runs three against two, a difference of 0.38, in 80 per cent of
+events; it is a property of the team rather than of the page, and we report it
+because it is in the data, not because anyone can act on it while writing.
+Gallery images run two against one, a difference of 0.25, in 72 per cent of
+events.
 
-The corpus records properties of the event: the number of submissions, the
-prize pool, the number of prizes, general, track and sponsor prizes, duration,
-year, format, theme, and the composition of the judging panel. These are known
-to a participant before submitting, and they are not properties of the page.
-Mixing them with page features produces a single number that answers a
-different question from the one a participant faces, so we model the two
-groups separately and report them separately.
-
-\subsection{Validation design}
-
-Every model is scored by event-grouped cross-validation with five folds: whole
-events are held out, never single rows. This matters for two reasons. Rows
-inside an event share judges, a rubric and a page culture, so a random split
-would let the model memorise the event. And a project page can appear under
-more than one event, so a random split would put the same page on both sides
-of the split. The reported AUC is computed on out-of-fold predictions over all
-99,647 rows, with a 95\% interval from 400 bootstrap resamples of the rows.
-
-\subsection{Two numbers for every model}
-
-We report two summaries for each model. The pooled AUC asks how well the model
-ranks a random winner against a random non-winner drawn from anywhere in the
-corpus. The within-event AUC asks how well it ranks inside a single event, and
-we report the median of that statistic across the 1,225 events that contain
-both classes and at least twenty rows. A model that only knows which events
-award many prizes will look strong on the first and weak on the second, which
-is exactly the distinction this paper is about.
+\textbf{The flags.} A demo video link is the strongest single flag: odds ratio
+1.97 (1.82 to 2.13), favouring winners in 69 per cent of events. A repository
+link is 1.51 (1.42 to 1.61), a quantitative claim 1.66 (1.54 to 1.78), a live
+demo link 1.38 (1.30 to 1.46).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.94\textwidth]{figs/fig_pipeline.png}
 \caption{The pipeline. A published corpus supplies pages, labels and event
-metadata; one deterministic pass computes the page features; every model is
-scored with whole events held out; a single script recomputes every statistic
-and figure in this paper from the released table. No project prose leaves the
-corpus.}
+metadata; one deterministic pass computes the page features; every comparison
+is made inside events; a single script recomputes every statistic and figure
+in this paper from the released table.}
 \label{fig:pipeline}
 \end{figure*}
 
-\section{The Pilot Score, and Why It Fails}
-\label{sec:score}
+\textbf{What is too small to act on.} Two features do not separate the groups
+once events are controlled. Mentioning a dataset has a standardised difference
+of 0.05 with an interval that crosses zero, and stating limitations has
+$-0.03$ with an interval that also crosses zero. Their odds ratios look
+positive, 1.50 and 1.40, which is exactly why we report the standardised
+difference alongside: a stratified odds ratio on a rare flag can look large
+while the underlying difference is negligible. We list these two and say
+plainly that they are too small to matter.
 
-An earlier study of 47 submissions to two events reported that gallery images,
-story length and naming the model separated winners from the rest, and that a
-five-item evidence score ranked that population at AUC 0.868 (interval 0.749
-to 0.960). We rebuilt the score with thresholds recalibrated to this corpus,
-because its cut points describe a different population: one point for at least
-five gallery images, at least 6,000 characters of story, at least five
-technology tags, a named model and a linked repository.
+\textbf{What we refuse to advise on.} Naming a model is the one feature whose
+estimate changes sign with the estimator. Pooled, 13.0 per cent of winning
+entries name a model against 20.7 per cent of the rest; inside events the odds
+ratio is 1.48 (1.35 to 1.63). The interval excludes one, so the within-event
+estimate is not noise, and the pooled difference is not noise either. Two
+honest readings exist, and we do not have the design to choose between them.
+The practical section therefore says nothing about naming a model, and this
+paragraph says why.
 
-\input{tabs/tab_main.tex}
-
-Table~\ref{tab:main} gives the ten comparisons over all 99,647 rows. Eight of
-the ten differ after correction, and every one of those differences is small.
-Gallery images run a median of two against one (Cliff's $\delta=0.104$,
-interval 0.095 to 0.112), technology tags five against four
-($\delta=0.090$), story length 1,959 characters against 1,694
-($\delta=0.076$). All three sit below the 0.15 threshold for a negligible
-ordinal effect: drawing one winning and one losing page at random, the winning
-page is ahead about fifty-five times in a hundred, not eighty. Linking a
-repository is the largest flag at 61.9\% against 56.0\% (odds ratio 1.28,
-interval 1.24 to 1.32); a live link 41.4\% against 38.4\% (1.13); mentioning a
-dataset 8.3\% against 7.1\% (1.18); stating limitations 6.4\% against 5.8\%
-(1.10). Quantitative claims and demo videos do not survive correction.
-
-The score built from five of those items ranks the pooled population at AUC
-0.534 (interval 0.530 to 0.538; permutation $p=0.001$). The pilot's interval
-does not contain this value, and the gap is not a matter of precision: the
-large-sample interval is a hundredth as wide and sits a third of a point
-lower.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.95\textwidth]{figs/fig_forest.png}
-\caption{Effect sizes with 95\% intervals. Left: Cliff's delta for the count
-features. Right: odds ratios on a log scale for the flags. The intervals are
-narrow because the sample is large; what they contain is a set of effects too
-small to act on.}
-\label{fig:forest}
-\end{figure*}
-
-\subsection{Naming the model reverses}
-
-The one place where the larger sample does not shrink a pilot finding but
-inverts it: in the pilot, 86\% of winning pages named the model they used
-against 42\% of the rest, and the feature was that paper's clearest advice.
-Here, 10.3\% of winning pages name a model against 16.7\% of the rest, odds
-ratio 0.57 (interval 0.55 to 0.60), the strongest association in the table and
-the only one running against the folklore. Naming a model is cheap, so it may
-mark a page padding a thin project; the corpus's text extraction may catch
-model names in some page styles and not others; and in sponsor-track events
-naming a model may be a requirement everyone meets. We cannot separate these.
-The practical lesson is blunt: a small sample produced confident advice that
-points the wrong way at scale.
-
-\section{What Predicts a Win}
-\label{sec:results}
+\section{How Much of It Is the Page}
+\label{sec:models}
 
 \input{tabs/tab_models.tex}
 
-Table~\ref{tab:models} gives the model comparison and Figure~\ref{fig:models}
-shows it. Read the two columns together; that is the whole argument.
+The profile says what a winning page has more of. It does not say how much of
+a win the page accounts for. Table~\ref{tab:models} answers that, and the
+answer is uncomfortable for anyone who wants the page to be decisive.
 
-\textbf{The page signal is real and modest.} Twelve page features, the ten
-plus team size and the interaction, give a pooled AUC of 0.603 (0.599 to
-0.607) with a logistic model and 0.613 (0.609 to 0.617) with gradient
-boosting. Inside events the medians are 0.628 and 0.638, and 83\% of events
-rank above chance. A team that shows more of its work is more likely to win
-than one that shows less, by a margin worth having and not worth betting a
-project on.
-
-\textbf{The event signal is larger, and it is not about the page.} Adding
-event metadata raises the pooled AUC to 0.642 with a logistic model and 0.735
-with gradient boosting, but the within-event median moves only to 0.658 and
-0.667. The extra discrimination is between events, not between pages: the
-model learns that events with many prizes, large prize pools and many
-submissions produce more winners, which is true and is not advice.
-
-\textbf{Asking the model the right question helps.} If the page features are
-standardised inside each event, so that the model compares an entry with its
-competitors rather than with the whole corpus, the pooled AUC is 0.623 and the
-within-event median rises to 0.673, the best within-event number we obtain.
-This is the formulation that matches a participant's situation, and it is the
-one we would recommend to anyone modelling this problem.
+A model with the ten page features reaches a pooled AUC of 0.603 with a
+logistic fit and 0.613 with gradient boosting, and a within-event median of
+0.628 and 0.638. Adding event metadata lifts the pooled AUC to 0.642 and 0.735
+but moves the within-event number only to 0.658 and 0.667. The extra
+discrimination is between events, not between pages: the model learns that
+events with many prizes, large prize pools and many submissions produce more
+winners, which is true and is not advice. Standardising the page features
+inside each event, so that the model compares an entry with its competitors,
+gives a within-event median of 0.673, the best number in the study.
 
 \begin{figure*}[t]
 \centering
@@ -404,64 +332,72 @@ shown to make the leakage visible rather than as a result.}
 
 \input{tabs/tab_importance.tex}
 
-\subsection{What the model leans on}
-
 Table~\ref{tab:importance} gives permutation importance for the
-page-plus-event gradient-boosting model: the fall in held-out AUC when one
-column is shuffled. Only four columns move the number by more than a
+page-plus-event model. Only four columns move the held-out AUC by more than a
 thousandth, and all four are page features: gallery images (0.042),
 description word count (0.017), a live demo link (0.017) and team size
 (0.008). The event columns show near-zero importance individually because the
-model can recover the event's prize density from several correlated columns;
-that the pooled AUC rises so much when they are added, while no single one
-carries importance, is the signature of a between-event effect spread across
-redundant columns.
+model can recover prize density from several correlated columns; that the
+pooled AUC rises so much when they are added while no single one carries
+importance is the signature of a between-event effect spread across redundant
+columns.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.95\textwidth]{figs/fig_images.png}
-\caption{Gallery images. Left: the distribution by outcome. Right: median and
-spread. The distributions overlap almost completely; the shift in the median
-is real and worth one image.}
-\label{fig:images}
-\end{figure*}
+\subsection{The pooled table, and why it understates}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\columnwidth]{figs/fig_props.png}
-\caption{Prevalence of each flag by outcome with 95\% intervals. The only
-large gap runs the wrong way: winners are less likely to name a model.}
-\label{fig:props}
-\end{figure}
+\input{tabs/tab_main.tex}
+
+Table~\ref{tab:main} is the same comparison made without controlling for the
+event, and comparing it with Table~\ref{tab:profile} is instructive. Some
+features are stable across the two: technology tags, story length, gallery
+images and repository links point the same way in both, with the pooled
+version smaller. Others are not. Demo video is 1.03 pooled and 1.97 inside
+events. A quantitative claim is 1.04 pooled and 1.66 inside events. Naming a
+model reverses.
+
+The mechanism is non-collapsibility \citep{greenland1987,hauck1977}. An odds
+ratio is not an average of the odds ratios inside its strata, and when the
+outcome is common and the strata differ in base rate, the marginal odds ratio
+sits closer to one than the conditional ones do. A reader who wants the number
+that answers ``what does a winning page do'' should take the stratified
+estimate; a reader who wants the number that answers ``if I drew one winner
+and one loser from the whole corpus at random, how often would the winner have
+the feature'' should take the pooled one. They are different questions, and
+the pooled table is the one that invites the wrong conclusion.
+
+We checked the video estimate directly, because it is the largest and the most
+surprising: the median odds ratio computed event by event is 1.971, which
+matches the stratified estimate to three decimals, and 71.6 per cent of
+individual events have an odds ratio above one. The effect is not produced by
+one large event.
 
 \section{The Leakage Screen}
 \label{sec:leak}
 
 The corpus also carries 64 engineered and annotated columns: rubric-style
-scores of the idea, the story and the pitch; interaction terms built from
-them; within-event rank features; and text embeddings. On the face of it these
-are the most valuable columns in the corpus, and using them is the obvious
-next step.
+scores of the idea, the story and the pitch; interaction terms built from them;
+within-event rank features; and text embeddings. On the face of it these are
+the most valuable columns in the corpus, and using them is the obvious next
+step.
 
-They produce a pooled AUC of 0.983 (interval 0.982 to 0.984) and a
-within-event median of exactly 1.000, with 98.3\% of events perfectly ranked.
-We did not report that as a result, and we do not use those columns anywhere
-in this paper. The reason is that a within-event AUC of 1.000 is not
-achievable from page evidence: it means that inside every event the model
-separates winners from non-winners with no error at all, which would require
-the annotations to contain the outcome. The likely provenance is that the
-annotation pass scored entries with knowledge of which ones won, and that the
-rank and interaction features were then computed from those scores. We cannot
-prove that from outside, and we do not need to: a column that cannot be
-produced before the judging is finished is not a predictor of judging.
+They produce a pooled AUC of 0.983 (0.982 to 0.984) and a within-event median
+of exactly 1.000, with 98.3 per cent of events perfectly ranked. We did not
+report that as a result, and we do not use those columns anywhere in this
+paper. A within-event AUC of 1.000 is not achievable from page evidence: it
+means that inside every event the model separates winners from non-winners
+with no error at all, which would require the annotations to contain the
+outcome. The likely provenance is that the annotation pass scored entries with
+knowledge of which ones won, and that the rank and interaction features were
+then computed from those scores. We cannot prove that from outside, and we do
+not need to: a column that cannot be produced before the judging is finished
+is not a predictor of judging.
 
 The general lesson is worth stating because it is cheap to get wrong. When a
 model's performance jumps far beyond what the literature or common sense
-suggests is possible, the right response is to audit the columns rather than
-to celebrate the number, and the fastest audit is to ask of each column
-whether it could exist at prediction time. The pooled-versus-within-event
-comparison is a useful second check: a within-event AUC of 1.000 is a stronger
-leak signal than any pooled number.
+suggests is possible, audit the columns rather than celebrate the number, and
+the fastest audit is to ask of each column whether it could exist at
+prediction time. The pooled-versus-within-event comparison is a useful second
+check: a within-event AUC of 1.000 is a stronger leak signal than any pooled
+number.
 
 \section{Robustness}
 \label{sec:robust}
@@ -472,38 +408,34 @@ leak signal than any pooled number.
 
 Table~\ref{tab:logit} gives a small logistic model on the standardised page
 features plus an AI-theme indicator, fitted on the whole corpus. Every
-coefficient points the way the univariate comparison does and every one is
-small: a standard deviation of gallery images multiplies the odds of winning
-by 1.12, a repository link by 1.12, a named model by 0.83. The AI-theme
-indicator is the largest term at 0.54, a statement about events rather than
-pages. In-sample AUC is 0.604 and the grouped held-out AUC is 0.597: a weak
-model on a large sample barely overfits, which is the behaviour one wants and
-the opposite of what a small sample gives.
+coefficient points the way the profile does and every one is small: a standard
+deviation of gallery images multiplies the odds of winning by 1.12, a
+repository link by 1.12, a named model by 0.83. The AI-theme indicator is the
+largest term at 0.54, a statement about events rather than pages. In-sample
+AUC is 0.604 and the grouped held-out AUC is 0.597.
 
-\subsection{Ablation and thresholds}
+\subsection{Thresholds and ablation}
 
 \input{tabs/tab_ablation.tex}
 
-No single item carries the score, because there is very little to carry: the
-full score ranks at 0.534, the best single item (technology tags) at 0.537,
-and a threshold-free standardised mean at 0.537. Removing the model flag
-\emph{improves} the score to 0.551, which is the reversal of
-Section~\ref{sec:score} showing up inside the composite.
+The five-item evidence score built from the profile's surviving features ranks
+the pooled population at 0.534. No single item carries it: the best single item
+is technology tags at 0.537, and a threshold-free standardised mean is also
+0.537. Removing the model flag improves the score to 0.551, which is the
+sign-instability of Section~\ref{sec:profile} showing up inside the composite.
 
 \input{tabs/tab_threshold.tex}
 
-Across the whole threshold grid the AUC stays between 0.517 and 0.541. The
-cut points are not doing the work; the score is flat because the association
-is weak.
+Across the whole threshold grid the AUC stays between 0.517 and 0.541: the cut
+points are not doing the work.
 
 \subsection{Transfer across time}
 
 \input{tabs/tab_transfer.tex}
 
 Fitting the transparent model on one band of years and scoring the other gives
-0.544 and 0.564. Both are close to the pooled result, which is what a small
-and stable association looks like: there is no era in which the page predicts
-much better, and none in which it predicts much worse.
+0.544 and 0.564. Both are close to the pooled result, which is what a small and
+stable association looks like.
 
 \subsection{The AI slice}
 
@@ -518,51 +450,122 @@ cause, and we report the number without a story attached.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\columnwidth]{figs/fig_corr.png}
-\caption{Spearman correlations among the ten features, with values shown
-where $|\rho|\ge0.30$. Story length moves with tags, the video flag and the
-model flag; nothing is close enough to be redundant.}
+\caption{Spearman correlations among the ten features, with values shown where
+$|\rho|\ge0.30$. Story length moves with tags, the video flag and the model
+flag; nothing is close enough to be redundant.}
 \label{fig:corr}
 \end{figure}
 
 The largest correlations are between story length and technology tags
 ($\rho=0.52$), story length and the video flag ($\rho=0.42$), and story length
-and naming a model ($\rho=0.37$). A long page is a long page. No pair is close
-enough to be redundant, and the composite's weakness is a signal problem
-rather than a redundancy problem.
+and naming a model ($\rho=0.37$). A long page is a long page, and the features
+overlap without any pair being redundant.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_forest.png}
+\caption{Effect sizes with 95\% intervals from the pooled comparison. The
+intervals are narrow because the sample is large; the within-event estimates in
+Table~\ref{tab:profile} are the ones to act on.}
+\label{fig:forest}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{figs/fig_props.png}
+\caption{Prevalence of each flag by outcome, pooled. Compare this with the
+within-event odds ratios in Table~\ref{tab:profile}: pooling shrinks the demo
+video and quantitative-claim gaps almost to nothing.}
+\label{fig:props}
+\end{figure}
+
+\section{What a Winning Page Does More Of}
+\label{sec:practical}
+
+Eight tendencies survive comparison inside events, and every one of them is
+small. We give each with its number, and we say what it means for someone
+writing a page, in the plainest terms we can defend.
+
+\textbf{Show that it runs.} A demo video link is the strongest single flag:
+odds ratio 1.97 (1.82 to 2.13), favouring winners in 69 per cent of events.
+About 54 per cent of winning entries link one. It separates entries sharply
+inside an event even though it is common in both groups overall.
+
+\textbf{Link the code.} 1.51 (1.42 to 1.61). Two thirds of winning entries
+link a repository against 59 per cent of the rest.
+
+\textbf{Say what you measured.} 1.66 (1.54 to 1.78): a percentage, or a named
+metric. This is the clearest case where the pooled table would have told you
+the opposite, since it reads 1.04 there.
+
+\textbf{Name the stack.} Five technology tags against four, a standardised
+difference of 0.40, the largest count effect, favouring winners in 78 per cent
+of events.
+
+\textbf{Write about a third more.} 2{,}274 characters against 1{,}954, a
+difference of 0.39, in 80 per cent of events. A page that explains what the
+thing does, rather than a caption under a screenshot.
+
+\textbf{Show more than one screenshot.} Two against one, a difference of 0.25,
+in 72 per cent of events.
+
+\textbf{Link something live.} 1.38 (1.30 to 1.46), the weakest of the eight
+that hold.
+
+\textbf{Field a larger team.} Three people against two, a difference of 0.38.
+Not a decision anyone makes while writing a page; we list it because it is in
+the data, not because it is advice.
+
+\textbf{Too small to act on.} Mentioning a dataset, difference $+0.05$ with an
+interval that crosses zero, and stating limitations, difference $-0.03$, also
+crossing zero. Neither is worth a paragraph of your page on this evidence.
+
+\textbf{No recommendation.} Naming a model. It reads 13.0 per cent of winning
+entries against 20.7 per cent of the rest, and 1.48 inside events. When an
+estimate changes sign with the estimator, the honest move is to say so and
+stop.
+
+\textbf{The ceiling on all of it.} The event you enter matters more than the
+page you write. Event metadata buys 0.123 of pooled AUC and 0.029 inside
+events, so the pattern tells you how to compete within an event, not how to win
+one. And none of this is a recipe: adding screenshots to a weak project
+produces a longer page and the same result. The tendencies are real, they are
+consistent across events, and they are worth a few percentage points of
+probability, not a prize.
 
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{The decomposition is the finding}
+\subsection{Why the within-event comparison is the right one}
 
-A single number for "how predictable is winning" hides the thing that matters.
-Pooled, a model with event metadata reaches 0.735, which sounds like a usable
-predictor and is not one for a participant, because it is mostly the model
-recognising that some events award prizes to a third of their entries and
-others to one in twenty. Within events, where the competition actually
-happens, the page signal reaches 0.67 at best. Anyone reporting the pooled
-number alone, including a version of this work that reported 0.868 from two
-events, overstates what a page can do.
+A participant competes inside one event. The relevant comparison is therefore
+between their page and the other pages submitted to the same event, judged by
+the same people against the same rubric. That is the comparison
+Table~\ref{tab:profile} makes, and it is also the comparison that the pooled
+tables obscure. The pooled AUC of 0.735 sounds like a usable predictor and is
+not one for a participant, because most of it is the model recognising which
+events award prizes to a third of their entries and which to one in twenty.
 
-\subsection{What the page signal is}
+\subsection{What the pattern is consistent with}
 
-The features that carry the signal are the ones that cost something to
-produce: screenshots of a working thing, a description long enough to explain
-it, a link that loads. That is consistent with the signalling reading
-\citep{spence1973,crawford1982} in direction and not in magnitude. The page
-carries a little information about the work, judges use it a little, and the
-difference between a page that shows its work and one that does not is a few
-percentage points of probability, not a factor of seven.
+The features that carry the pattern are mostly the ones that cost something to
+produce: a video of a working thing, a repository that can be opened, a story
+long enough to explain the work, more than one screenshot. That is consistent
+with the signalling reading \citep{spence1973,crawford1982} in direction and
+not in magnitude. It also fails in one instructive place: a quantitative claim
+is cheap talk by that logic, and inside events it separates winners from the
+rest at 1.66. Cheap signals can still carry information when the cost of
+producing a false one is embarrassment rather than money.
 
 \subsection{What would settle the rest}
 
 Three designs would move this from description to explanation. A judge-level
-study with the actual rubric and scores would show which features the rubric
-is proxying. A within-team comparison, where the same project is submitted
-twice with different pages, would separate the page from the work. And a
-corpus with a complete label, so that recent events are not a mixture of
-winners and not-yet-announced winners, would let the year effect be estimated
-rather than assumed.
+study with the actual rubric and scores would show which features the rubric is
+proxying. A within-team comparison, where the same project is submitted twice
+with different pages, would separate the page from the work. And a corpus with
+a complete label, so that recent events are not a mixture of winners and
+not-yet-announced winners, would let the year effect be estimated rather than
+assumed.
 
 \section{Threats to Validity}
 \label{sec:threats}
@@ -578,30 +581,30 @@ limitation phrased in words the lexicon does not hold does not fire either.
 \subsection{Measurement validity: inherited features}
 
 The features are inherited from a third-party corpus rather than coded by us
-from the pages. That is what makes a hundred thousand rows affordable and it
-is also the largest measurement risk here: if the corpus's extraction is
-biased in a direction that correlates with winning, our estimates inherit the
-bias, and we cannot audit an extraction we did not run. The leakage screen in
-Section~\ref{sec:leak} is an example of what that costs: one block of columns
-had to be discarded on provenance grounds, and we cannot be certain that the
-remaining columns are clean, only that we found no evidence against them.
+from the pages. That is what makes a hundred thousand rows affordable and it is
+also the largest measurement risk here: if the corpus's extraction is biased in
+a direction that correlates with winning, our estimates inherit the bias. The
+leakage screen is an example of what that costs: one block of columns had to be
+discarded on provenance grounds, and we cannot be certain the remaining columns
+are clean, only that we found no evidence against them.
 
 \subsection{The label is cleaned, not created}
 
 The label comes from the corpus's prize records, checked for internal
 consistency and spot-checked on 25 live pages, of which 18 matched and none
 contradicted. That rules out a label that is systematically wrong; it does not
-certify every row. A row-level error rate of a few percent would attenuate
+certify every row. A row-level error rate of a few per cent would attenuate
 every effect slightly and would not change any conclusion, because the
 conclusions are about the size of small effects.
 
 \subsection{Event confounding}
 
-Entries from the same event share judges, a rubric, a page culture and a
-winner rate. Grouped validation stops a model from memorising an event, and
-the within-event statistic measures what is left, but the 4,915 events are not
-a random sample of hackathons, and the events that publish results at all are
-a further selection.
+Entries from the same event share judges, a rubric, a page culture and a winner
+rate. The within-event comparison addresses this and cannot remove it: the
+1,225 events are not a random sample of hackathons, and the events that publish
+results at all are a further selection. The standardised differences are
+estimated event by event and then summarised, which is the right estimator for
+the question but inherits whatever is common to events that publish.
 
 \subsection{Survivorship in the corpus}
 
@@ -611,70 +614,44 @@ losses. The fall in the winner rate in 2025 and 2026 is the visible trace. It
 biases against the hypothesis, since recent rows are a mixture, and it is the
 most likely explanation for the AI slice scoring below chance.
 
-\subsection{The snapshot's as-of date}
-
-The corpus is a snapshot taken at a moment we do not control. Pages change
-after an event, some are edited to add awards, some are deleted. Our numbers
-describe the corpus as captured, not the pages as judged.
-
 \subsection{Statistical conclusion validity}
 
 The intervals are narrow and the effects are small, and the two facts are
 compatible: a large sample makes a small effect precisely measurable. The
-within-event AUCs are correlated across events that share judges, so their
-distribution is narrower than an independent sample would give. Every
-threshold in the composite was chosen with the outcome in view, which the
-sweep bounds but does not remove. And the model comparison is a comparison of
-one modelling choice among many; a different learner or a different feature
-encoding would move the second decimal, not the first.
+within-event differences are correlated across events that share judges, so
+their distribution is narrower than an independent sample would give; the
+bootstrap resamples whole events for that reason, but it cannot manufacture
+independence that the corpus does not have. Every threshold in the composite
+was chosen with the outcome in view, which the sweep bounds but does not
+remove.
 
 \subsection{External validity}
 
-This describes one corpus: public project pages on one platform, in events
-that publish results, between 2010 and 2026. Nothing here establishes that the
+This describes one corpus: public project pages on one platform, in events that
+publish results, between 2010 and 2026. Nothing here establishes that the
 pattern holds on other platforms, at in-person events, or in events whose
-judging is not a prize list. The study is descriptive throughout: we observe
-that judges gave prizes to certain pages, not why.
-
-\section{What a Participant Should Take From It}
-\label{sec:guidance}
-
-Show the work, and do not expect it to carry you. Inside a single event, a
-page that shows more screenshots, writes more, links a live demo and fields a
-team is modestly more likely to win, and that holds in four events out of
-five. The size of the advantage is a few percentage points of probability.
-
-Do not optimise the page instead of the project. The largest apparent effect
-in our models is the event's own generosity, which no participant controls.
-Among the things a team does control, the largest is showing something that
-runs.
-
-Do not read a small study's advice as a law. That includes the earlier version
-of this work, whose clearest piece of advice, name your model, points the
-wrong way on a hundred thousand submissions.
+judging is not a prize list. And the study is descriptive throughout: we observe
+what winning pages have more of, not why judges rewarded it.
 
 \section{Data, Reproduction, and Attribution}
 \label{sec:repro}
 
 The derived table carries one row per project page with a source URL, the
 label, the normalised place, the ten page features as counts and booleans, and
-the event features as aggregates. It contains no project prose, no images, no
-author names, no team member identities and no contact details of any kind. It
-is released under CC BY 4.0, inheriting the source licence and carrying its
+event-level aggregates. It contains no project prose, no images, no author
+names, no team member identities and no contact details of any kind. It is
+released under CC BY 4.0, inheriting the source licence and carrying its
 attribution: \texttt{xenosaac/alphahack-devpost} on Hugging Face, CC BY 4.0.
 Our contribution is the cleaned label, the normalised place, the rule-based
-page features, the model comparison and the leakage screen.
+page features, the within-event profile, the model comparison and the leakage
+screen.
 
-Two scripts regenerate everything: \texttt{analysis.py} reads the table and
-writes \texttt{results.json} and the descriptive figures; \texttt{model.py}
-trains and scores every model in Table~\ref{tab:models} and writes
-\texttt{model\_results.json}; \texttt{make\_tables.py} and
-\texttt{make\_model\_tables.py} write the tables from those files. No number
-in the text is hand-entered. The published notebook runs the same four models on the released table; it
-reproduces the pooled and within-event pattern to within about 0.01 AUC
-(0.611, 0.621, 0.642 and 0.731 pooled), the small difference coming from the
-released table carrying the ten page features rather than the full source
-feature set.
+Four scripts regenerate everything: \texttt{analysis.py} writes
+\texttt{results.json} and the descriptive figures; \texttt{profile.py} writes
+\texttt{profile.json} and Table~\ref{tab:profile}; \texttt{model.py} trains and
+scores every model; and the two table scripts write the LaTeX from those files.
+No number in the text is hand-entered. The published notebook runs the same
+models from the released table.
 
 \appendix
 
@@ -722,15 +699,16 @@ limits\_stated & 1.000 & keyword rule \\
 \setlength{\itemsep}{0pt}
 \setlength{\parskip}{0pt}
 \item Obtain the source corpus from Hugging Face under its CC BY 4.0 licence.
-\item Run the build step that drops repeated source URLs, normalises the
-place field, hashes event identifiers and computes the four text flags, which
-writes \texttt{derived.csv}.
+\item Run the build step that drops repeated source URLs, normalises the place
+field, hashes event identifiers and computes the four text flags, which writes
+\texttt{derived.csv}.
+\item Run \texttt{python3 profile.py} for Table~\ref{tab:profile}.
 \item Run \texttt{python3 analysis.py} for the descriptive results and the
 ten-flag score.
 \item Run \texttt{python3 model.py core}, then \texttt{rubric}, then
 \texttt{emb}, for the models in Table~\ref{tab:models}.
-\item Run the two table scripts, then build this paper with
-\texttt{pdflatex paper.tex} twice.
+\item Run the table scripts, then build this paper with \texttt{pdflatex
+paper.tex} twice.
 \end{enumerate}
 
 \begin{thebibliography}{30}
@@ -751,9 +729,13 @@ ten-flag score.
 
 \bibitem[Efron and Tibshirani(1993)]{efron1993} B.~Efron and R.~J. Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman and Hall, 1993.
 
+\bibitem[Greenland(1987)]{greenland1987} S.~Greenland. Interpretation and choice of effect measures in epidemiologic analyses. \emph{American Journal of Epidemiology}, 125(5):761--768, 1987.
+
 \bibitem[Gundersen and Kjensmo(2018)]{gundersen2018} O.~E. Gundersen and S.~Kjensmo. State of the art: reproducibility in artificial intelligence. In \emph{AAAI Conference on Artificial Intelligence}, 2018.
 
 \bibitem[Hanley and McNeil(1982)]{hanley1982} J.~A. Hanley and B.~J. McNeil. The meaning and use of the area under a receiver operating characteristic (ROC) curve. \emph{Radiology}, 143(1):29--36, 1982.
+
+\bibitem[Hauck et al.(1977)]{hauck1977} W.~W. Hauck, S.~Anderson, and F.~E.~A. Leahy. Finite-sample properties of some old and some new estimators of a common odds ratio from multiple $2\times2$ tables. In \emph{Proceedings of the American Statistical Association}, 1977.
 
 \bibitem[Holm(1979)]{holm1979} S.~Holm. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
 

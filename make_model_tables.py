@@ -32,7 +32,7 @@ for name, a, we, k in rows:
     kk = "score" if k is None else str(k)
     lines.append(f"{name} & {kk} & {a:.3f} & {we:.3f} \\\\")
 
-tab = r"""\begin{table}[t]
+tab = r"""\begin{table*}[t]
 \centering
 \small
 \caption{Models, all scored by event-grouped cross-validation with whole
@@ -49,7 +49,7 @@ Model & Features & Pooled AUC & Within-event \\
 %s
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 """ % "\n".join(lines)
 open("tabs/tab_models.tex", "w").write(tab)
 

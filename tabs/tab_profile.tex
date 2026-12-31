@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{The profile of a winner, computed inside events. Each comparison is
+made within an event and then summarised across the 1225 events that contain
+both classes and at least 20 rows, so that a difference between events cannot
+produce the pattern. Counts show the median value in each group and the
+standardised winner-minus-other difference, with a 95\% interval from a
+bootstrap that resamples whole events. Flags show the median share in each
+group and a Mantel--Haenszel odds ratio stratified by event. Rows are ordered
+by the size of the standardised difference. Read the sizes, not the order:
+every one of these effects is small.}
+\label{tab:profile}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+ & Winners & Others & Effect & 95\% interval \\
+\midrule
+\multicolumn{5}{@{}l}{\itshape Count features: median, and standardised difference}\\
+Technology tags & 5 & 4 & +0.404 & +0.374 to +0.435 \\
+Story length (characters) & 2274 & 1954 & +0.390 & +0.362 to +0.427 \\
+Team size & 3 & 2 & +0.377 & +0.344 to +0.407 \\
+Gallery images & 2 & 1 & +0.249 & +0.214 to +0.274 \\
+\midrule
+\multicolumn{5}{@{}l}{\itshape Flag features: share, and Mantel--Haenszel odds ratio}\\
+Demo video & 53.7\% & 54.0\% & 1.97 & 1.82 to 2.13 \\
+Links a repository & 66.8\% & 59.3\% & 1.51 & 1.42 to 1.61 \\
+Quantitative claim & 18.5\% & 16.8\% & 1.66 & 1.54 to 1.78 \\
+Names a model & 13.0\% & 20.7\% & 1.48 & 1.35 to 1.63 \\
+Live link & 41.5\% & 39.7\% & 1.38 & 1.30 to 1.46 \\
+Mentions a dataset & 9.7\% & 7.4\% & 1.50 & 1.35 to 1.66 \\
+States limitations & 7.2\% & 6.4\% & 1.40 & 1.25 to 1.57 \\
+\bottomrule
+\end{tabular}
+\end{table*}
