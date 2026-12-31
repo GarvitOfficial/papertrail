@@ -1,0 +1,194 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=1in,columnsep=0.3in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.0}
+\makeatletter
+\renewcommand{\fnum@figure}{\itshape Figure \thefigure}
+\renewcommand{\fnum@table}{\itshape Table \thetable}
+\makeatother
+\newcommand{\tabhead}[1]{\textbf{#1}}
+\title{\vspace{-1.4em}\LARGE\bfseries Winning AI Hackathon Submissions:\\ A 47-Entry Audit\vspace{0.3em}}
+\author{\large Garvit Bhardwaj}
+\date{}
+\begin{document}
+\twocolumn[{
+\begin{@twocolumnfalse}
+\maketitle
+\vspace{-2.2em}
+\begin{abstract}
+\noindent A hackathon submission is not a paper and not a repository. It is a project page: a tagline, a gallery, a story and a set of links, read by judges who have many entries to get through. Which of those surface features separate the entries that win from the ones that do not has not, to our knowledge, been measured. We audit 47 public submissions to two AI-focused online hackathons, 21 of which won, and extract ten features from each public project page with a script rather than by hand. Winners show a median of 7 gallery images against 4.5 for the rest (Holm-adjusted $p=0.007$), stories of 10{,}070 characters against 6{,}440 ($p=0.003$), and name the model they used in 86\% of cases against 42\% ($p=0.023$). Demo video links, live demo links and quantitative performance claims do not separate the two groups. A five-item evidence score built from the features that do separate them ranks the population at AUC 0.87. We release the dataset and the analysis script, and we discuss what the pattern implies for organisers writing rubrics and for participants deciding where to spend their last hour.
+\end{abstract}
+\vspace{0.4em}
+\end{@twocolumnfalse}
+}]
+\section{Introduction}
+A judge at an AI hackathon opens a project page and has a few minutes. The code is rarely run, the model is rarely inspected, and the repository, if there is one, is usually skimmed. What the judge actually reads is the page: a tagline, a gallery of screenshots, a story written in Markdown, a list of links, a set of tags, and a video that may or may not load. Participants know this, and spend their final hours on the page, but there is little evidence about which parts of it matter.
+
+This paper measures it. We take the public project galleries of two AI-focused online hackathons, label every entry by whether it won, and extract ten features from each public project page with a script. We then ask which features separate winners from the rest, control for multiplicity, and build a small composite score.
+
+Our contributions are:
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item a reproducible, script-based instrument that measures a hackathon project page without hand coding;
+\item a descriptive comparison of ten page-level features across 47 submissions to two events, with Holm correction over the family of tests;
+\item a five-item evidence score that ranks the same population at AUC 0.87, and a logistic model that adds an event fixed effect;
+\item the extracted dataset and the analysis script, released so that every number in this paper can be regenerated.
+\end{itemize}
+We make no causal claim. What we report is an association between what a page shows and whether its entry won, on a small and specific population, and we are explicit about the limits of that design in Section~\ref{sec:limits}.
+
+\section{Related Work}
+\textbf{Reproducibility and reporting in machine learning.} The field has spent a decade documenting what is missing from published work: hidden technical debt in deployed systems \cite{sculley2015}, uneven reproducibility across papers \cite{pineau2021,raff2019,gundersen2018}, and results that do not survive a change of seed \cite{henderson2018}. One thread of that work is about reporting more of what was actually done rather than the single best number \cite{dodge2019}. Our features are in the same spirit: we measure what an entry shows about its own work, not what the work is worth.
+
+\textbf{Hackathons as an object of study.} Hackathons have been studied as organisational form \cite{komssi2015}, as sites of intensive collaboration \cite{trainer2016}, and through systematic reviews of their outcomes \cite{medina2020}. That literature asks what hackathons produce and how to run them. It does not, as far as we can find, measure which properties of a submitted project page predict the judges' decision.
+
+\textbf{Open science.} The case for releasing data and code alongside a claim is old and settled \cite{nosek2015,peng2011}. We follow it at a scale that fits the study: one CSV file and one script.
+
+\section{Data and Method}
+\subsection{Population}
+The population is the public project gallery of two AI-focused online hackathons held on the same public submission platform in late 2026. Both events publish their winners inside the same gallery as every other entry, which makes the outcome label observable from the page itself. After removing one project that appeared in both galleries, the sample is 47 submissions, of which 21 won and 26 did not. The two events contribute 24 and 23 entries, and the winner rate differs between them (10 of 24 and 11 of 23).
+
+\subsection{Instrument}
+All 47 public project pages were fetched on a single day in late December 2026 and stored as text. Every feature is computed by a script over the stored text; nothing is hand coded, so the instrument is deterministic and can be re-run. Table~\ref{tab:defs} gives the definitions.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Feature definitions, all computed by script from the public project page.}
+\label{tab:defs}
+\begin{tabular}{@{}p{0.34\columnwidth}p{0.58\columnwidth}@{}}
+\hline
+Feature & Definition \\
+\hline
+Gallery images & Count of screenshot captions in the page gallery. \\
+Story length & Characters of page text. \\
+Sections & Count of level-two headings in the story. \\
+Outbound links & Distinct external links, excluding platform assets, image hosts and media links; capped at ten. \\
+Repository & Any link to a code hosting site. \\
+Model named & Mentions one of fourteen model families (e.g.\ GPT, Claude, Llama, Whisper, YOLO, BERT). \\
+Quantitative claim & A percentage, or a named metric (F1, AUC, accuracy, precision, recall, RMSE). \\
+Dataset & Mentions a dataset, corpus, Kaggle or Hugging Face. \\
+Limitations & Mentions a limitation, a caveat, or what the system does not do. \\
+Video link & A link to a video host in the page text. \\
+\hline
+\end{tabular}
+\end{table}
+
+Two measurement notes. The video feature reads links in the page text, so a player embedded in a frame whose URL never appears in the text is counted as absent; the video proportion is a lower bound. The outbound-link feature is capped at ten because a few pages list long bibliographies.
+
+\subsection{Statistics}
+Count features are compared with a two-sided Mann--Whitney $U$ test and reported as medians with interquartile ranges. Binary features are compared with a two-sided Fisher exact test and reported as proportions with odds ratios. Ten tests are run, so we control the family-wise error rate with a Holm correction and report both the raw and the adjusted $p$ value. For the joint model we fit a logistic regression of the winner label on four standardised count features, two binary features and an event indicator, by Newton's method. Discrimination is summarised by the area under the ROC curve, computed from the rank statistic. All computations use Python with NumPy, SciPy, pandas and Matplotlib, and the script is released with the data.
+
+\section{Results}
+Table~\ref{tab:res} gives the comparison. Three features separate the groups after correction: gallery images, story length and naming the model. Four do not: outbound links, quantitative claims, mentioning a dataset, and stating limitations. Two sit in between and are directionally large but underpowered: linking a repository (24\% of winners against 4\% of the rest, raw $p=0.076$) and section count (median 11 against 9, raw $p=0.021$, Holm-adjusted $p=0.149$).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Winners against the rest. Counts are medians with interquartile ranges and a Mann--Whitney $U$ test; proportions are percentages with a Fisher exact test. The last column is the Holm-adjusted $p$ over all ten tests.}
+\label{tab:res}
+\begin{tabular}{@{}lccc@{}}
+\hline
+ & Winners & Others & $p$ (Holm) \\
+ & ($n=21$) & ($n=26$) & \\
+\hline
+Gallery images & 7 (6--15) & 4.5 (1--6) & 0.007 \\
+Story length & 10{,}070 & 6{,}440 & 0.003 \\
+Sections & 11 (9--13) & 9 (8--10) & 0.149 \\
+Outbound links & 1 (1--3) & 1 (1--2) & 1.00 \\
+\hline
+Links a repository & 24\% & 4\% & 0.455 \\
+Names a model & 86\% & 42\% & 0.023 \\
+Quantitative claim & 81\% & 69\% & 1.00 \\
+Mentions a dataset & 43\% & 35\% & 1.00 \\
+States limitations & 81\% & 69\% & 1.00 \\
+Demo video link & 5\% & 0\% & 1.00 \\
+\hline
+\end{tabular}
+\end{table}
+
+The story-length gap is the largest in relative terms: the median winning story is about 56\% longer than the median losing one. The image gap is about two and a half times. Naming the model, the one binary feature that survives correction, is close to a ceiling among winners (86\%) and near a coin flip among the rest (42\%).
+
+Quantitative claims are common everywhere (81\% and 69\%) and carry no signal: an entry that reports a number is not more likely to win than one that does not. Stating limitations is equally common and equally uninformative. Live links are present in most entries at a median of one and do not separate the groups. Only one of the 47 pages carried a demo video link in its text, which tells us more about how these pages are built than about judging: the video usually lives in the platform's own field, not in the story.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/fig1_counts.png}
+\caption{Distribution of the three count features that differ between winners and the rest. Boxes show the interquartile range, the line the median, whiskers the range without outliers. Story length is on a log scale.}
+\label{fig:counts}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figs/fig2_props.png}
+\caption{Proportion of entries with each binary feature. Only naming a model separates the groups after correction.}
+\label{fig:props}
+\end{figure}
+
+\section{An Evidence Score}
+The features that survive correction are all about visible evidence of work: screenshots, a written account, and a named model. That suggests a simple composite. We score an entry from zero to five, one point for each of: at least six gallery images; a story of at least 8{,}000 characters; at least ten sections; a named model; a linked repository. The thresholds are round numbers chosen after looking at the distributions, which makes the score descriptive rather than predictive in any strict sense, and we return to that in Section~\ref{sec:limits}.
+
+Winners average 3.38 points and the rest 1.50 (Mann--Whitney $p<0.001$). Figure~\ref{fig:score} shows the distribution and the ROC curve; the area under the curve is 0.87. A logistic model with an event fixed effect gives the odds ratios in Table~\ref{tab:logit}: standardised image count and story length, naming the model, and linking a repository all point the same way, with wide intervals on the sparse binary features. The fitted model's in-sample AUC is 0.90.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Logistic regression of the winner label, odds ratios with 95\% confidence intervals. Continuous features are standardised. The event term absorbs the difference in winner rate between the two events.}
+\label{tab:logit}
+\begin{tabular}{@{}lcc@{}}
+\hline
+Feature & OR & 95\% CI \\
+\hline
+Gallery images & 4.09 & 0.84--19.9 \\
+Story length & 1.42 & 0.21--9.75 \\
+Sections & 1.89 & 0.68--5.27 \\
+Names a model & 5.36 & 0.83--34.5 \\
+Links a repository & 18.2 & 0.29--1139 \\
+Event & 0.49 & 0.08--2.93 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/fig3_score.png}
+\caption{Left: distribution of the five-item evidence score by outcome. Right: ROC curve for the score, AUC 0.87.}
+\label{fig:score}
+\end{figure*}
+
+\section{Discussion}
+Three readings seem plausible, and this design cannot separate them. The first is that judges reward inspectable artefacts: a page with many screenshots and a long story gives a judge more to look at and less to imagine, and a named model is a concrete claim about what was built. On this reading the winning pages win because they are easier to evaluate, not because the underlying work is better.
+
+The second is that stronger teams produce more evidence: a team that has built more has more to screenshot and more to write about, so the features proxy the work rather than its presentation. The third is that the features are cheap to game; screenshots and words cost an hour, and a rubric that counted them would invite optimisation and weaken the association.
+
+The practical advice that survives all three readings is narrow and safe: show the work. An entry that names its model, shows what it built in pictures, and describes it at length is easier for a judge to credit than one that does not, and none of that requires a better model. For organisers the implication runs the other way: a rubric that rewards visible evidence will be satisfied by visible evidence, so if the goal is to reward the work, the rubric needs a step that inspects the artefact itself.
+
+\section{Limitations}
+\label{sec:limits}
+The sample is 47 entries from two events on one platform in one season. It is small, and the two events differ in size, prizes and rubric, which is why the model carries an event term. Winner labels come from the events' own galleries; we observe the decision, not the criteria behind it. Coding is automated, so it is reproducible, but a script measures the page, not the quality of the work behind it, and the construct validity of each feature is an assumption rather than a validated measure. Text extraction misses anything rendered inside a frame, which is why the video feature is close to useless here. Ten tests with a Holm correction is conservative for a sample this size, and two features that look large (repository links, sections) fall short of significance; we report them as directional, not established. The score's thresholds were chosen after inspecting the data, and its AUC is in-sample; both would fall on a fresh sample. Finally, the design is observational: team size, prior experience, prize tier and the judges themselves are uncontrolled, and none of the associations here should be read as causal.
+
+\section{Conclusion}
+On 47 public AI hackathon submissions, the entries that won showed more visible evidence of work: more screenshots, longer stories, and a named model. Claims of performance, live demo links and admissions of limitation did not separate them. A five-item evidence score over those features ranks the population at AUC 0.87. The dataset and the script are released, so the measurement can be repeated on a larger population, and the score can be tested out of sample rather than described.
+
+\begin{thebibliography}{10}
+\footnotesize
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\bibitem{sculley2015} D.~Sculley, G.~Holt, D.~Golovin, E.~Davydov, T.~Phillips, D.~Ebner, V.~Chaudhary, M.~Young, J.-F.~Crespo, and D.~Dennison. Hidden technical debt in machine learning systems. In \emph{Advances in Neural Information Processing Systems}, 2015.
+\bibitem{pineau2021} J.~Pineau, P.~Vincent-Lamarre, K.~Sinha, V.~Larivi\`ere, A.~Beygelzimer, F.~d'Alch\'e-Buc, E.~Fox, and H.~Larochelle. Improving reproducibility in machine learning research: a report from the NeurIPS 2019 reproducibility program. \emph{Journal of Machine Learning Research}, 22(164), 2021.
+\bibitem{raff2019} E.~Raff. A step toward quantifying independently reproducible machine learning research. In \emph{Advances in Neural Information Processing Systems}, 2019.
+\bibitem{gundersen2018} O.~E.~Gundersen and S.~Kjensmo. State of the art: reproducibility in artificial intelligence. In \emph{AAAI Conference on Artificial Intelligence}, 2018.
+\bibitem{henderson2018} P.~Henderson, R.~Islam, P.~Bachman, J.~Pineau, D.~Precup, and D.~Meger. Deep reinforcement learning that matters. In \emph{AAAI Conference on Artificial Intelligence}, 2018.
+\bibitem{dodge2019} J.~Dodge, S.~Gururangan, D.~Card, R.~Schwartz, and N.~A.~Smith. Show your work: improved reporting of experimental results. In \emph{Conference on Empirical Methods in Natural Language Processing}, 2019.
+\bibitem{komssi2015} M.~Komssi, D.~Pichlis, M.~Raatikainen, K.~Kindstr\"om, and J.~J\"arvinen. What are hackathons for? \emph{IEEE Software}, 32(5), 2015.
+\bibitem{trainer2016} E.~H.~Trainer, C.~Kalyanasundaram, C.~Chaihirunkarn, and J.~D.~Herbsleb. How to hackathon: socio-technical tradeoffs in brief, intensive collocation. In \emph{ACM Conference on Computer-Supported Cooperative Work and Social Computing}, 2016.
+\bibitem{medina2020} R.~Medina Angarita and A.~Nolte. What do we know about hackathon outcomes and how to support them? A systematic literature review. In \emph{International Conference on Human-Computer Interaction}, 2020.
+\bibitem{nosek2015} B.~A.~Nosek, G.~Alter, G.~C.~Banks, et al. Promoting an open research culture. \emph{Science}, 348(6242), 2015.
+\bibitem{peng2011} R.~D.~Peng. Reproducible research in computational science. \emph{Science}, 334(6060), 2011.
+\end{thebibliography}
+\end{document}
