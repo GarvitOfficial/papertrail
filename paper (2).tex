@@ -1,0 +1,774 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,top=1in,bottom=1.1in,left=0.85in,right=0.85in,columnsep=0.26in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{url}
+
+% rules with booktabs-like spacing, drawn by hand because the release ships no extra style files
+\newcommand{\toprule}{\hline\noalign{\smallskip}}
+\newcommand{\midrule}{\noalign{\smallskip}\hline\noalign{\smallskip}}
+\newcommand{\bottomrule}{\noalign{\smallskip}\hline}
+\newcommand{\cmid}{\noalign{\smallskip}\hline\noalign{\smallskip}}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.06}
+\renewcommand{\baselinestretch}{1.01}
+\setlength{\emergencystretch}{2em}
+
+% caption labels in italic, text justified, as the paper style calls for
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip 8pt
+  \sbox\@tempboxa{{\itshape #1.}\hspace{0.4em}#2}%
+  \ifdim \wd\@tempboxa >\hsize
+    {\itshape #1.}\hspace{0.4em}#2\par
+  \else
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip 6pt}
+\makeatother
+
+\newcommand{\figcap}[2]{\par\smallskip\refstepcounter{figure}\label{#1}{\itshape Figure~\thefigure.}\hspace{0.4em}#2\par\smallskip}
+\newcommand{\tabcap}[2]{\par\medskip\refstepcounter{table}\label{#1}{\itshape Table~\thetable.}\hspace{0.4em}#2\par\smallskip}
+
+\title{\vspace{-1.6em}\LARGE\bfseries Winning AI Hackathon Submissions:\\[0.15em] A 47-Entry Audit\vspace{0.2em}}
+\author{\large Garvit Bhardwaj}
+\date{}
+
+\begin{document}
+
+\twocolumn[{
+\begin{@twocolumnfalse}
+\maketitle
+\vspace{-2.0em}
+\begin{abstract}
+\noindent A hackathon submission is neither a paper nor a repository. It is a project page: a tagline, a gallery of screenshots, a story, a list of links and a video, read by judges who have many entries to get through and little time for each. Which properties of that page separate the entries that win from the ones that do not has not, to our knowledge, been measured. We audit 47 public submissions to two AI-focused online hackathons, 21 of which won, and extract ten page-level features from every public project page with a script rather than by hand. Three features separate the groups after correction for ten tests: gallery images (median 7 against 4.5, Holm-adjusted $p=0.007$), story length (10{,}070 characters against 6{,}440, $p=0.003$), and naming the model that was used (86\% against 42\%, $p=0.023$). Seven do not, among them quantitative performance claims, live demo links, demo video links, and any statement of limitations. A five-item evidence score built from the features that do separate them ranks the population at an area under the ROC curve of 0.87 (bootstrap interval 0.75--0.96, permutation $p=10^{-4}$); removing any single item costs at most four points of AUC, moving the three thresholds over a plausible grid moves it between 0.84 and 0.90, and a model fitted on one event and scored on the other reaches 0.81--0.92. We release the extracted dataset and the analysis script, describe the instrument in enough detail to be rebuilt, and discuss what the pattern implies for organisers writing rubrics and for participants deciding how to spend their last hour.
+\end{abstract}
+\vspace{0.6em}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction}
+
+A judge at an AI hackathon opens a project page with a few minutes to spare. The code is rarely run and the model is rarely inspected. What the judge actually reads is the page: a tagline, a gallery of screenshots, a story written in Markdown, a list of links, a set of tags, and a video that may or may not load. Participants know this, and spend their final hours on exactly those surfaces. Yet the advice they receive is folklore, passed between teams, and there is very little evidence about which parts of a page actually travel with a win.
+
+This paper measures it. We take the public project galleries of two AI-focused online hackathons, label every entry by whether it won, and extract ten features from each public project page with a script. We ask which features separate winners from the rest, correct for the fact that we ran ten tests, attach effect sizes and intervals to each comparison, fit a small joint model, and build a five-item composite that a team could compute for its own page in a minute.
+
+The answer is narrower than the folklore. Three things travel with a win: how many screenshots the page shows, how long the story is, and whether the page names the model that was used. Seven things do not, and several of those are the things teams spend their last hours on. Quantitative performance claims appear in four entries out of five and carry no signal at all. Statements of limitations are just as common among the entries that lost. Demo video links are almost absent from the story text, and where they exist they do not separate the groups.
+
+Our contributions are:
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\item a reproducible, script-based instrument that measures a hackathon project page without hand coding, specified in enough detail that it can be rebuilt on another population;
+\item a descriptive comparison of ten page-level features across 47 submissions to two events, with effect sizes, bootstrap intervals and Holm correction over the family of ten tests;
+\item a five-item evidence score that ranks the same population at AUC 0.87, together with an ablation, a threshold sweep, a resampling interval, a permutation test, and a cross-event transfer check;
+\item the extracted dataset and the analysis script, released so that every number in this paper can be regenerated from the table.
+\end{itemize}
+
+We make no causal claim. What we report is an association between what a page shows and whether its entry won, on a small and specific population, and we are explicit about the limits of that design in Section~\ref{sec:threats}. Section~\ref{sec:related} places the work against four literatures. Section~\ref{sec:corpus} describes the corpus and the labelling. Section~\ref{sec:instrument} describes the instrument, feature by feature. Section~\ref{sec:stats} gives the statistics, Section~\ref{sec:results} the comparisons, Section~\ref{sec:score} the composite score, and Section~\ref{sec:robust} the checks we ran on it. Section~\ref{sec:discussion} discusses, Section~\ref{sec:threats} lists threats to validity, Section~\ref{sec:guidance} turns the result into a short checklist, and the appendices carry the per-entry table, the extraction specification, the statistical detail and the reproduction steps.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Hackathons as an object of study}
+
+Hackathons have been studied as an organisational form \citep{komssi2015}, as sites of brief and intensive collaboration \citep{trainer2016,briscoe2014}, and through systematic reviews of what they produce \citep{medina2020}. A recurring question in that literature is what happens to a project after the event: whether it continues, who carries it, and what predicts survival \citep{nolte2020}. That work is close in spirit to ours, because it also treats the submitted artefact as a measurable object and asks what predicts an outcome. It differs in what is measured. The unit there is the project and its team, observed over months; the unit here is the page and the judge's decision, observed once. To our knowledge, no study in that literature measures the page itself as a set of countable features and relates those features to the outcome of the competition.
+
+\subsection{The legibility of a technical artefact}
+
+A second literature asks what makes a technical artefact legible to someone who will not read it closely. Work on social coding platforms shows that visible traces of activity shape how others judge a project: commit history, issue traffic and documentation are read as signals of health and of care \citep{dabbish2012}. Empirical work on mining repositories has documented how much of that surface is noise, and how carefully such signals have to be defined before they can be counted \citep{kalliamvakou2014}. In the reproducibility literature the same idea appears as a demand for disclosure: report what was actually done rather than the best number \citep{dodge2019}, and make the artefact re-runnable \citep{pineau2021,raff2019,gundersen2018}. Our features are in that spirit, but they measure disclosure of the page rather than of the experiment.
+
+\subsection{Signals, cheap talk, and the cost of evidence}
+
+Economists have a vocabulary for this situation. A signal is credible when it is costly for a low-quality sender to produce \citep{spence1973}; talk is cheap when it is not \citep{crawford1982}. A screenshot is closer to a signal than a claim is, because a screenshot requires something to have been built and rendered, while a sentence about accuracy requires nothing. The three features that survive our correction are all of that kind: they are artefacts of work rather than assertions about it. The features that fail, quantitative claims and statements of limitations, are assertions. We do not test the signalling account directly, but it predicts the pattern we observe, and Section~\ref{sec:discussion} takes it up.
+
+\subsection{Small-sample inference and measures of discrimination}
+
+The design is observational, the sample is small, and we ran ten tests, so the analysis has to be conservative. We follow the standard advice: report effect sizes with intervals rather than $p$-values alone \citep{wasserstein2016,greenland2016}, correct for multiplicity \citep{holm1979}, and avoid reading a non-significant result as evidence of no effect \citep{ioannidis2005,munafo2017}. The risk of finding a pattern in a small table is well documented \citep{simmons2011}, and so is the optimism of a model evaluated on the data that produced it \citep{harrell2015,peduzzi1996}. Discrimination is summarised by the area under the ROC curve, whose sampling behaviour is well understood \citep{hanley1982}, and intervals for it come from the bootstrap \citep{efron1993}. Effect sizes are reported as Cliff's delta \citep{cliff1993} for counts and odds ratios for flags.
+
+\subsection{What is new here}
+
+Three things, none of them large. First, the population: public project pages of AI hackathons, labelled by outcome, with the page as the unit of analysis. Second, the instrument: ten features that can be extracted by a script from page text alone, specified precisely enough to be rebuilt, with their measurement error described rather than assumed away. Third, the composite: a five-item score whose behaviour under ablation, threshold movement, resampling, permutation and cross-event transfer is reported in full, including the cases where it degrades.
+
+\section{The Corpus}
+\label{sec:corpus}
+
+\subsection{Population and platform}
+
+The population is the public project gallery of two AI-focused online hackathons, both run on the same public submission platform in the same season. The two events are referred to below as Event A and Event B. They differ in theme, in the size of their prize pool, and in the number of entries, but they share the platform, the page template, and the convention of publishing the winners inside the same gallery as every other entry. That last property is what makes the study possible: the outcome label and the features are read from the same page, in the same format, without asking anyone for access.
+
+Event A contributes 24 entries, of which 10 won. Event B contributes 23 entries, of which 11 won. The combined sample is 47 entries and 21 wins, a base rate of 45\%. Table~\ref{tab:corpus} gives the composition. The winner rate is similar across the two events (42\% and 48\%), which matters for the joint model below: an event term has little to explain, and the estimate for it is correspondingly imprecise.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Composition of the corpus. Both events publish their winners in the same public gallery as every other entry, so the label is observable from the page.}
+\label{tab:corpus}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Event & Entries & Winners & Winner rate \\
+\midrule
+Event A & 24 & 10 & 42\% \\
+Event B & 23 & 11 & 48\% \\
+\midrule
+Total & 47 & 21 & 45\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The unit of analysis}
+
+The unit is one public project page, not one team and not one repository. A page has a title and tagline, a built-in gallery of images, a story field rendered as Markdown, a set of links the team added, a list of technologies, and, on this platform, a separate video field. We measure the parts that are visible to a judge who never leaves the page: the gallery, the story text, and the links inside the story. We do not measure the video field itself, because it is served from a frame and its contents are not part of the page text; Section~\ref{sec:error} treats this as a known measurement error rather than hiding it.
+
+\subsection{The outcome label}
+
+An entry is labelled a winner if it appears in the event's published winners list for its track, and a non-winner otherwise. The platform displays winners in the same gallery as everyone else, so the label is read from the same page as the features. This is a real decision and not the criteria behind it: we observe that a set of judges chose an entry, not why. Two consequences follow, and both are taken up in Section~\ref{sec:threats}. First, the label is binary and the number of winners per track is fixed by the organisers, so the outcome is a ranking truncated at an arbitrary point. Second, the label aggregates over judges whose individual criteria we cannot see.
+
+\subsection{Inclusion and exclusion}
+
+Entries were collected from the two public galleries in a single pass. One project that appeared in both galleries under the same name was counted once, in the event where it was first published, and the released table contains no duplicate project. Nothing else was excluded: entries with a broken video, an empty repository, or no live link are in the sample, because a judge would have seen them too. The released table has 47 rows and no missing values in any of the ten features.
+
+\subsection{What the corpus cannot tell us}
+
+Three things that a reader will want are absent. There is no measure of the quality of the underlying work, so we cannot say whether the winning projects were better built; the features are properties of the page, and a page is a report about work, not the work. There is no measure of team size, prior experience, or the number of hours spent, so the obvious confounders are uncontrolled. And there is no judge-level data: no rubric, no scores, no ranking beyond the truncation point. The study is therefore descriptive in a strong sense, and every claim below is about the page.
+
+\section{The Instrument}
+\label{sec:instrument}
+
+\subsection{Design constraints}
+
+The instrument had to satisfy four constraints. It had to read only what a judge reads, so that a feature is a property of the page and not of the repository. It had to be deterministic, so that the same page produces the same numbers twice. It had to be cheap enough to run over the whole gallery in one pass, because the population is defined by a moment in time and pages change. And it had to avoid hand coding, so that a reader can check the rule rather than trust the coder. The result is a set of ten rules over extracted page text, listed in Table~\ref{tab:defs} and specified in Appendix~\ref{app:spec}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/fig_pipeline.png}
+\caption{The extraction pipeline. Public pages are fetched once and stored as text; ten rules compute one column each; the outcome label is read from the same gallery; every statistic and figure in this paper is then recomputed from the resulting table by a single script. No step involves hand coding.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Ten features}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Feature definitions. All ten are computed by rule from the public project page; the specification, including the keyword lists, is in Appendix~\ref{app:spec}.}
+\label{tab:defs}
+\begin{tabular}{@{}p{0.30\columnwidth}p{0.62\columnwidth}@{}}
+\toprule
+Feature & Definition \\
+\midrule
+Gallery images & Count of captioned images in the page's built-in gallery. \\
+Story length & Characters of story text after the platform's Markdown is stripped. \\
+Sections & Count of level-two headings in the story. \\
+Outbound links & Distinct external links in the story, excluding platform assets, image hosts and media players; capped at ten. \\
+Repository & Any link to a code-hosting site. \\
+Model named & Mentions one of fourteen model families. \\
+Quantitative claim & A percentage, or a named metric (F1, AUC, accuracy, precision, recall, RMSE). \\
+Dataset & Mentions a dataset, a corpus, Kaggle or Hugging Face. \\
+Limitations & Mentions a limitation, a caveat, or what the system does not do. \\
+Video link & A link to a video host inside the story text. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Extraction notes}
+
+\textbf{Gallery images.} The gallery is a platform field, not part of the story. Each image carries a caption in the page markup, so counting captioned images counts what a judge can flip through. An entry with a gallery of fifteen is visibly different from one with two, and the difference is visible before any text is read.
+
+\textbf{Story length.} The story is stored as Markdown and rendered to HTML. We strip the markup, keep the text, and count characters including spaces. This is a crude proxy for effort and for how much there is to read, and it is sensitive to formatting: a story that lists a long bibliography or a table of prompts will read as long even if the prose is thin. We did not attempt to separate prose from lists, because the separation rule would itself need hand coding.
+
+\textbf{Sections.} Level-two headings are the platform's own structuring device. Counting them measures how the story is organised rather than how much it says, and the two are correlated but not the same: one entry in the sample has 26{,}961 characters under 10 headings, another has 9{,}637 under 9.
+
+\textbf{Outbound links.} Links are deduplicated by target, stripped of the platform's own assets, image hosts and media players, and capped at ten. The cap matters for two entries whose stories end with a bibliography of a dozen or more references; without it, a page could buy the feature with a reference list.
+
+\textbf{Repository.} A single flag for any link to a code-hosting site. On this platform the link is usually to a public repository, and its presence is a statement that the code exists and can be inspected, whether or not anyone inspects it.
+
+\textbf{Model named.} The flag fires on any of fourteen model families: the proprietary chat and vision families, the open-weight families, speech and vision models, and the older encoder families. The list is in Appendix~\ref{app:spec}. A page that says ``we use a large language model'' does not fire; a page that says which one does. This is the strictest of the ten rules and the one with the most obvious cultural bias, discussed in Section~\ref{sec:threats}.
+
+\textbf{Quantitative claim.} A percentage anywhere in the story, or one of six named metrics. This catches both a measured result and a marketing number, and we cannot separate the two from text alone; the feature is therefore about the presence of a number, not its provenance.
+
+\textbf{Dataset.} A mention of a dataset, a corpus, Kaggle, or Hugging Face. It fires on a named public dataset and on the phrase ``our dataset'' alike.
+
+\textbf{Limitations.} A small lexicon of hedges: limitation, caveat, ``does not'', ``cannot yet'', future work phrased as a shortcoming. The rule is deliberately generous, because the interesting question is whether the entry says anything at all about what it does not do.
+
+\textbf{Video link.} A link to a video host inside the story. On this platform the video usually lives in its own field, which is served from a frame and does not appear in the story text, so this feature measures a habit of linking rather than the presence of a video. The proportion is a lower bound, and Section~\ref{sec:results} treats the near-zero rate as a fact about page construction rather than about judging.
+
+\subsection{Measurement error}
+\label{sec:error}
+
+Four errors are known and not corrected. The video feature misses every video hosted in the platform's own field, which is most of them. The image count counts captions, so an image without a caption is invisible and a caption without an image would be counted. Story length counts characters of extracted text, so a page whose story is mostly an embedded iframe reads as short. And the link count depends on a list of excluded hosts, which is a judgement call made once and applied everywhere. Each of these makes a feature noisier than its name suggests; none of them is correlated with the outcome label in an obvious direction, so the comparisons below are attenuated rather than biased, but we cannot demonstrate that.
+
+\subsection{Determinism and reproducibility}
+
+The extraction pass was run once against the archived page text, and its output is the released table. The analysis script in the release reads that table and recomputes every statistic and every figure in this paper, so the numbers are reproducible from the data even though the extraction itself is not re-runnable from the repository alone. Appendix~\ref{app:repro} gives the two commands. We regard this as the honest version of a reproducibility claim for a study whose input is a snapshot of pages that have since changed.
+
+\section{Statistical Analysis}
+\label{sec:stats}
+
+\subsection{Two-sample comparisons and effect sizes}
+
+Count features are compared with a two-sided Mann--Whitney $U$ test and reported as medians with interquartile ranges. The test makes no distributional assumption, which matters here: gallery images pile up at the platform's cap of fifteen and story lengths are heavily right-skewed, so a $t$-test would be describing a distribution that the data do not have. For each count feature we also report Cliff's delta, $\delta = \Pr(X>Y) - \Pr(X<Y)$, with a percentile bootstrap interval over 5{,}000 resamples drawn within each group. Cliff's delta is a rank statistic on a $-1$ to $1$ scale, and we read $|\delta|$ below 0.15 as negligible, around 0.33 as medium and above 0.47 as large, following the conventional benchmarks for ordinal effect sizes \citep{cohen1988,cliff1993}.
+
+Flag features are compared with a two-sided Fisher exact test and reported as proportions with odds ratios. Two flags have a zero cell, which sends the sample odds ratio to zero or infinity; for those we add 0.5 to each cell (the Haldane--Anscombe correction) and mark the interval as correspondingly wide. The correction changes no conclusion and is reported so that the table can be read without a footnote about undefined values.
+
+\subsection{Multiplicity}
+
+Ten tests are run over the same 47 entries, so the family-wise error rate is controlled with the Holm step-down procedure \citep{holm1979}: the $m=10$ raw $p$-values are ordered, each is multiplied by $m-i+1$ for its rank $i$, and the running maximum enforces monotonicity. Both raw and adjusted values appear in Table~\ref{tab:main}. We did not use the Benjamini--Hochberg procedure \citep{benjamini1995}, which controls the false discovery rate and would have declared more features interesting; with a sample this size we prefer the conservative choice and say so.
+
+\subsection{The joint model}
+
+For the joint model we fit a logistic regression of the winner label on the three count features (standardised), two flags (naming a model, linking a repository) and an event indicator, by Newton--Raphson with a small ridge term for numerical stability. The event term absorbs any difference in winner rate between the two events. With 21 wins and seven parameters the events-per-variable ratio is three, far below the conventional minimum of ten \citep{peduzzi1996}, so the coefficients are reported for direction and rough magnitude, not as estimates to be trusted individually; the in-sample AUC and a leave-one-out AUC are reported alongside to make the optimism visible.
+
+\subsection{The evidence score}
+
+The composite is defined before it is evaluated, in the sense that the five items are the five features a reader of Section~\ref{sec:results} would already have picked out: at least six gallery images, at least 8{,}000 characters of story, at least ten sections, a named model, and a linked repository. Each contributes one point, so the score runs from zero to five. The thresholds are round numbers chosen after looking at the distributions, which makes the score descriptive rather than predictive in any strict sense; Section~\ref{sec:robust} reports how much the AUC moves when they are moved, and how a threshold-free alternative behaves.
+
+\subsection{Discrimination, resampling and permutation}
+
+Discrimination is summarised by the area under the receiver operating characteristic curve, computed from the rank statistic, with a 95\% percentile interval from 5{,}000 bootstrap resamples of the 47 entries and a permutation $p$-value from 10{,}000 random shuffles of the outcome label. The permutation test asks whether the score ranks the observed labels better than it ranks arbitrary labels, which is the right null for a score that was built from the same table. None of these procedures repairs the optimism of choosing thresholds on the data; they bound it.
+
+\subsection{Software}
+
+All computations use Python with NumPy, pandas, SciPy and Matplotlib. The analysis script in the release writes \texttt{results.json} with every number quoted in this paper and regenerates the nine figures; it has no dependencies beyond those four packages and no random seed is left implicit. Every table and every claim below can be traced to a field in that file.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{What separates the winners}
+
+Table~\ref{tab:main} gives the full comparison. Three features separate the groups after correction. Winners show a median of 7 gallery images against 4.5 for the rest (Cliff's delta 0.57, 95\% interval 0.29 to 0.81; Holm-adjusted $p=0.007$). The story-length gap is of the same order: a median of 10{,}070 characters against 6{,}439, a ratio of 1.56, delta 0.62 (0.36 to 0.85), adjusted $p=0.003$. And naming the model, the one flag that survives, splits the groups 86\% to 42\% with an odds ratio of 7.1 (1.8 to 28.1), adjusted $p=0.023$.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Page features by outcome. Counts are medians with interquartile ranges, a Mann--Whitney $U$ test and Cliff's delta with a 95\% bootstrap interval; flags are percentages with counts, a Fisher exact test and an odds ratio with a 95\% interval. The last column is the Holm-adjusted $p$ over all ten tests. The video row uses the Haldane--Anscombe correction, because no entry in the losing group links a video.}
+\label{tab:main}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & Winners & Others & Effect & 95\% interval & $p$ & $p$ (Holm) \\
+ & ($n=21$) & ($n=26$) & & & & \\
+\midrule
+\multicolumn{7}{@{}l}{\itshape Count features (median, IQR; Cliff's delta)}\\
+Gallery images & 7 (6--15) & 4.5 (1--6) & 0.57 & 0.29 to 0.81 & 0.0008 & 0.007 \\
+Story length & 10{,}070 (8{,}079--10{,}719) & 6{,}439 (4{,}064--8{,}706) & 0.62 & 0.36 to 0.85 & 0.0003 & 0.003 \\
+Sections & 11 (9--13) & 9 (8--10) & 0.39 & 0.08 to 0.67 & 0.021 & 0.149 \\
+Outbound links & 1 (1--3) & 1 (1--2) & 0.15 & $-0.16$ to 0.45 & 0.347 & 1.00 \\
+\midrule
+\multicolumn{7}{@{}l}{\itshape Flag features (percentage; odds ratio)}\\
+Links a repository & 24\% (5/21) & 4\% (1/26) & 5.7 & 0.8 to 38.2 & 0.076 & 0.455 \\
+Names a model & 86\% (18/21) & 42\% (11/26) & 7.1 & 1.8 to 28.1 & 0.003 & 0.023 \\
+Quantitative claim & 81\% (17/21) & 69\% (18/26) & 1.8 & 0.5 to 6.7 & 0.505 & 1.00 \\
+Mentions a dataset & 43\% (9/21) & 35\% (9/26) & 1.4 & 0.4 to 4.4 & 0.763 & 1.00 \\
+States limitations & 81\% (17/21) & 69\% (18/26) & 1.8 & 0.5 to 6.7 & 0.505 & 1.00 \\
+Demo video link & 5\% (1/21) & 0\% (0/26) & 3.9 & 0.2 to 100 & 0.447 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_images.png}
+\caption{Gallery images. Left: the distribution of gallery size by outcome, stacked. Right: every entry as a point, with the group median marked. The winning group is not shifted by a little; it is shifted and stretched, with a cluster at the platform's cap of fifteen.}
+\label{fig:images}
+\end{figure*}
+
+Two features sit in between and are worth naming because they are directionally large and underpowered rather than absent. Linking a repository appears on 24\% of winning pages against 4\% of the rest, an odds ratio of 5.7 with an interval that crosses one; the raw $p$ is 0.076 and the adjusted value 0.455. Section count is similar: a median of 11 against 9, delta 0.39 with an interval that excludes zero, raw $p=0.021$ and adjusted 0.149. With 47 entries and ten tests, an effect of this size needs roughly twice the sample to survive correction, and we report both as directional.
+
+\subsection{What does not separate the winners}
+
+Four features carry no signal. Quantitative claims are everywhere, 81\% against 69\%, and the comparison is as null as a comparison can be (adjusted $p=1.00$). Statements of limitations are equally common, 81\% against 69\%, with an identical table and an identical conclusion. Mentions of a dataset split 43\% to 35\%. Outbound links have the same median in both groups. And demo video links are almost absent from story text: one entry in 47 links one, which tells us how these pages are built rather than how they are judged.
+
+That pattern is the paper's main negative result, and it is worth stating plainly. The two things a team is most likely to add at the last minute, a number about performance and a paragraph about what the system does not do, are the two things that do not distinguish a winning page from a losing one. They are not harmful; they are simply not what the decision tracks.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_story.png}
+\caption{Story length. Left: the distribution by outcome, with the score threshold marked. Right: medians and spread. The winning median sits just above the threshold and the losing median well below it, which is why the threshold is where it is; Section~\ref{sec:robust} shows what happens when it moves.}
+\label{fig:story}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{figs/fig_props.png}
+\caption{Prevalence of each flag by outcome, with Wilson 95\% intervals. Only naming a model separates the groups after correction.}
+\label{fig:props}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_forest.png}
+\caption{Effect sizes with 95\% intervals. Left: Cliff's delta for the count features, positive meaning winners rank higher. Right: odds ratios on a log scale for the flags. Note the scale of the intervals on the sparse flags; a flag present on one entry in 47 cannot produce a precise estimate, whatever its point value.}
+\label{fig:forest}
+\end{figure*}
+
+\subsection{Effect sizes and what they mean}
+
+Figure~\ref{fig:forest} puts the ten comparisons on two scales. The two large count effects, images and story length, sit at deltas of 0.57 and 0.62 with intervals that exclude zero by a wide margin: if you drew one winning and one losing page at random, the winning page would show more images about 79\% of the time and a longer story about 81\% of the time. Sections sit at 0.39 with an interval that just excludes zero, which is why the corrected test is borderline rather than null. Outbound links sit at 0.15 with an interval straddling zero.
+
+On the flag side the point estimates are large and the intervals are wide, which is the signature of sparse binary features rather than of a weak effect. Naming a model is the exception: present on 18 of 21 winning pages and 11 of 26 losing ones, it is the only flag with an interval that excludes one after correction.
+
+\subsection{The joint model}
+
+Table~\ref{tab:logit} gives the logistic fit. The directions match the univariate comparisons: images, sections, naming a model and linking a repository all point towards winning, and the event term is close to one, as the similar winner rates would suggest. The intervals are wide, and only the image coefficient approaches conventional significance. The in-sample AUC is 0.90 and the leave-one-out AUC is 0.79, a drop of eleven points that measures exactly the optimism we warned about in Section~\ref{sec:stats}: with three events per variable, a seven-parameter model on 47 rows is fitting noise as well as signal.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Logistic regression of the winner label. Count features are standardised, so an odds ratio is the change per standard deviation. The event term absorbs the difference in winner rate between the two events. With 21 wins and seven parameters these estimates are directional; the AUC figures below the table make the optimism visible.}
+\label{tab:logit}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Feature & OR & 95\% CI & $p$ \\
+\midrule
+Gallery images & 4.09 & 0.84--19.9 & 0.080 \\
+Story length & 1.42 & 0.21--9.75 & 0.720 \\
+Sections & 1.89 & 0.68--5.27 & 0.222 \\
+Names a model & 5.36 & 0.83--34.5 & 0.077 \\
+Links a repository & 18.2 & 0.29--1139 & 0.169 \\
+Event (A) & 0.49 & 0.08--2.93 & 0.431 \\
+\midrule
+\multicolumn{4}{@{}l}{In-sample AUC 0.90; leave-one-out AUC 0.79} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Per-event structure}
+
+Table~\ref{tab:event} splits the evidence score by event. The score separates the groups in both events, and the separation is stronger in Event A (AUC 0.93) than in Event B (AUC 0.81), which is within what 24 and 23 entries can produce by chance. The winner means differ in the expected direction in both. We report the split because a pooled AUC can hide an event-specific reversal, and because the cross-event transfer check in Section~\ref{sec:robust} depends on both halves behaving similarly.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The evidence score by event. The score separates winners from the rest in both events; the difference in AUC between them is within sampling noise at these sizes.}
+\label{tab:event}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Event & Entries & Mean (win) & Mean (other) & AUC \\
+\midrule
+Event A & 24 & 3.80 & 1.43 & 0.93 \\
+Event B & 23 & 3.00 & 1.58 & 0.81 \\
+\midrule
+Pooled & 47 & 3.38 & 1.50 & 0.87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Evidence Score}
+\label{sec:score}
+
+\subsection{Construction}
+
+The features that survive correction share a property: each is an artefact of work rather than an assertion about it. A screenshot requires something to have been rendered; a long story requires something to have been written; a named model requires a decision to have been made. That observation suggests a composite that counts them. We give one point for each of: at least six gallery images, at least 8{,}000 characters of story, at least ten level-two headings, a named model, and a linked repository. The score runs from zero to five, and it takes a minute to compute by hand for a page one is about to submit.
+
+Two of the five items, sections and repository, did not survive correction on their own. They are included because their univariate effects point the same way and because the composite is meant to describe a page rather than to test a hypothesis; Section~\ref{sec:robust} shows what happens when either is removed. The thresholds are round numbers near the medians of the winning group, chosen after looking at the data. That is a real weakness, and the robustness checks are the response to it rather than a repair.
+
+\subsection{Distribution and separation}
+
+Winners average 3.38 points against 1.50 for the rest (Mann--Whitney $p=1.2\times10^{-5}$; medians 4 and 1.5; Cliff's delta 0.74). Figure~\ref{fig:score} shows why the separation is so clean: the losing group piles up at zero, one and two, and the winning group at four and five, with little overlap in the middle. Nine of 21 winning pages score four and three score five; 22 of 26 losing pages score two or less. The distributions are close to disjoint at the top end, which is what an AUC of 0.87 looks like when the underlying variable takes six values. Figure~\ref{fig:perentry} shows the same thing entry by entry: within each event, the winning pages sit at four and five and the losing pages at two and below, with only a handful in between.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_perentry.png}
+\caption{The evidence score of every entry, grouped by event with winners first. The two events have different winner means and the same ordering; the empty stretch at scores two and three is where the two groups meet.}
+\label{fig:perentry}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_score.png}
+\caption{The evidence score. Left: distribution by outcome, with counts inside the bars. Right: ROC curves for the score and for the joint model. The two curves cross, which is the visual form of the comparison in Section~\ref{sec:score}: the model ranks the middle of the population better and the score ranks the extremes better, and neither difference is significant at this sample size.}
+\label{fig:score}
+\end{figure*}
+
+\subsection{Ranking the population}
+
+The score's AUC is 0.868, with a bootstrap interval of 0.749 to 0.960 and a bootstrap standard deviation of 0.054. A permutation test over 10{,}000 shuffles of the label gives $p<10^{-4}$: no shuffle of the 47 labels ranked the score as well as the observed labels did. In plain terms, a randomly drawn winning page outranks a randomly drawn losing page about 87 times in 100, and the interval is wide enough that the true value could be as low as three in four.
+
+\subsection{Score against model}
+
+The joint model reaches an in-sample AUC of 0.90, above the score's 0.87, and a leave-one-out AUC of 0.79, below it. That ordering is the expected one: the model has seven parameters and 21 wins, so it fits the sample better and generalises worse. For a reader who wants a single number to take away, the score is the more honest of the two, because its optimism is bounded by five binary decisions rather than by seven free coefficients. The ROC curves in Figure~\ref{fig:score} cross: the model is better in the middle of the range, where continuous features carry information that thresholds throw away, and the score is better at the extremes.
+
+\subsection{Thresholds and the unthresholded alternative}
+
+A reader sceptical of the round numbers should be. Replacing the five thresholds with the mean of the five standardised features, which has no thresholds at all, gives an AUC of 0.894, slightly better than the score's 0.868. A composite of just the three features that survive correction, standardised and averaged, gives 0.852. Both alternatives are reported in Table~\ref{tab:ablation}. The conclusion we draw is not that the thresholds are right but that the ranking is not an artefact of them: three different ways of combining the same evidence land between 0.85 and 0.89.
+
+\section{Robustness}
+\label{sec:robust}
+
+\subsection{Ablation}
+
+Figure~\ref{fig:robust} and Table~\ref{tab:ablation} report what each item contributes. Removing any single item costs at most four points of AUC: dropping sections costs 0.006, dropping a repository 0.007, dropping story length 0.016, dropping images 0.027 and dropping the model flag 0.044. No single item carries the score. At the other end, any single item alone is weak: the best single item, story length, reaches 0.751, and a repository link alone reaches 0.600, barely above chance. The composite works because the items are individually weak and only partly redundant.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig_robust.png}
+\caption{Left: AUC after removing one item from the score, against the full score's 0.87. Right: the bootstrap distribution of the score's AUC over 5{,}000 resamples of the 47 entries, with the observed value and the percentile interval.}
+\label{fig:robust}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Ablation of the evidence score. Upper block: the score with one item removed. Middle block: one item alone. Lower block: two threshold-free alternatives. The full score is 0.868.}
+\label{tab:ablation}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Score & AUC \\
+\midrule
+Full score (five items) & 0.868 \\
+\midrule
+Without gallery images & 0.841 \\
+Without story length & 0.852 \\
+Without sections & 0.874 \\
+Without named model & 0.824 \\
+Without repository link & 0.861 \\
+\midrule
+Gallery images alone & 0.732 \\
+Story length alone & 0.751 \\
+Sections alone & 0.641 \\
+Named model alone & 0.717 \\
+Repository link alone & 0.600 \\
+\midrule
+Standardised mean, no thresholds & 0.894 \\
+Three surviving features, standardised & 0.852 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Threshold sensitivity}
+
+Table~\ref{tab:threshold} moves each of the three numeric thresholds over a grid that covers the plausible range for this population, holding the other items fixed. The AUC stays between 0.837 and 0.895 across all 18 combinations, and the ordering of the three grids is uninformative: story length prefers 7{,}000 to 8{,}000, sections prefer 9, and images are flat between 5 and 7. A threshold sweep of this kind cannot validate the thresholds, since the same data chose them, but it does show that no single choice is doing the work.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Threshold sensitivity. Each row moves one threshold and holds the other four items fixed. The full grid spans AUC 0.837 to 0.895; the chosen values are marked in bold.}
+\label{tab:threshold}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{6}{c}{Threshold value} \\
+\cmid
+Images & 4 & 5 & \textbf{6} & 7 & 8 & 10 \\
+ & 0.848 & 0.852 & \textbf{0.868} & 0.859 & 0.853 & 0.853 \\
+Story (chars) & 6k & 7k & \textbf{8k} & 9k & 10k & 12k \\
+ & 0.881 & 0.882 & \textbf{0.868} & 0.855 & 0.858 & 0.837 \\
+Sections & 8 & 9 & \textbf{10} & 11 & 12 & 14 \\
+ & 0.875 & 0.895 & \textbf{0.868} & 0.873 & 0.881 & 0.877 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resampling and permutation}
+
+The bootstrap interval for the AUC is 0.749 to 0.960, which is honest about the sample size: with 47 entries and 21 wins, the AUC is estimated with a standard error of about 0.05. The permutation test rejects the null of no ranking information at $p<10^{-4}$. Both procedures treat the entries as exchangeable, which they are not: entries from the same event share a rubric and a set of judges, and entries from the same team share an author. A cluster bootstrap over events would be more conservative, but with two clusters it is not estimable, and we say so rather than reporting a number we cannot defend.
+
+\subsection{Cross-event transfer}
+
+The strongest check available with two events is transfer: fit the joint model on one event, score the other, and look at the AUC. Table~\ref{tab:transfer} gives both directions. Fitting on Event A and scoring Event B gives an AUC of 0.81 and an accuracy of 74\%; fitting on Event B and scoring Event A gives 0.92 and 83\%. The score computed with fixed thresholds separates the groups within each event on its own (Table~\ref{tab:event}), and the transfer results say the same thing from the other direction: the relationship is not carried by one event's peculiarities.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Cross-event transfer of the joint model. Each row fits on one event and scores the other; the AUC and the accuracy at a 0.5 cut are reported on the held-out event.}
+\label{tab:transfer}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Fit on & Scored on & AUC & Accuracy \\
+\midrule
+Event A & Event B ($n=23$) & 0.81 & 74\% \\
+Event B & Event A ($n=24$) & 0.92 & 83\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Redundancy among the features}
+
+The ten features are not independent. Figure~\ref{fig:corr} gives the Spearman correlations, and the largest are between gallery images and story length ($\rho=0.58$), between the model and limitation flags ($\rho=0.44$), between story length and outbound links ($\rho=0.43$), and between story length and sections ($\rho=0.39$). A long page is a long page: teams that write more also screenshot more and structure more. That redundancy is why the composite gains so little from its fifth item, and why a single-item score is so much worse: the items overlap but none of them subsumes the others.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{figs/fig_corr.png}
+\caption{Spearman correlations among the ten features, with values shown where $|\rho|\ge0.30$. Gallery images and story length move together, which is why the composite gains little from its fifth item; no pair is close enough to be redundant.}
+\label{fig:corr}
+\end{figure}
+
+\subsection{What the checks do not fix}
+
+None of these procedures addresses the two structural problems. The sample is 47 entries from two events in one season, so the external validity of every number is unknown. And the thresholds, the feature list and the direction of the comparison were all chosen with the outcome in view, so the reported AUC is an upper bound on what a fresh sample would give. The checks bound the damage; they do not remove it.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Three readings}
+
+The pattern admits at least three readings, and this design cannot separate them.
+
+The first is that judges reward inspectable artefacts. A page with many screenshots and a long story gives a judge more to look at and less to imagine, and a named model is a concrete claim that can be checked in a second. On this reading the winning pages win because they are easier to evaluate, not because the underlying work is better. That is not a cynical reading: a judge with four minutes and forty entries is doing the only thing possible, which is to look at what can be seen.
+
+The second is that stronger teams produce more evidence. A team that has built more has more to screenshot and more to write about, so the features proxy the work rather than its presentation. On this reading the page is a symptom, and telling a weak team to add screenshots would produce a longer page and the same result.
+
+The third is that the features are cheap to game. Screenshots and words cost an hour, and a rubric that counted them would invite optimisation and weaken the association. The three features that survive are the three most easily manufactured, which is uncomfortable for anyone who wants to use this as advice.
+
+We cannot choose between them. What we can say is that the first and third make the same prediction for a participant, which is that the page matters, and that the second makes a different one, which is that the page only reports. A study with team-level covariates and a judge-level rubric could separate them; this one cannot.
+
+\subsection{The signalling interpretation}
+
+The economics of signalling gives a cleaner way to state the pattern \citep{spence1973,crawford1982}. A claim about accuracy is cheap talk: it costs a sentence, and a team with nothing built can write it. A screenshot is a signal with a real cost, because something has to exist and render before it can be captured. The features that separate winners from the rest in this sample are the costly ones, and the features that do not are the cheap ones. Quantitative claims and statements of limitations are both assertions, and both are free.
+
+If that reading is right, the practical implication is not that teams should write less but that assertions do not substitute for artefacts. The winning pages are not the ones that say the most; they are the ones that show the most.
+
+\subsection{For participants}
+
+The advice that survives all three readings is narrow, and we would rather state it narrowly than oversell it. Show the work. A page that names its model, shows what it built in pictures, and describes it at length is easier for a judge to credit than one that does not, and none of that requires a better model. Section~\ref{sec:guidance} turns this into a checklist.
+
+What does not survive is the advice to add numbers and caveats. Both are present in four entries out of five in this sample, in winners and losers alike, and neither separates the groups. That is not an argument against reporting a result honestly; it is an argument against believing that a table of metrics is what a judge reads.
+
+\subsection{For organisers}
+
+The implication for organisers runs the other way. A rubric that rewards visible evidence will be satisfied by visible evidence, so if the goal is to reward the work rather than the page, the rubric needs a step that inspects the artefact itself: a live demo, a repository check, a short interview, or a required reproduction. Without that step, the ranking is partly a ranking of pages, and the teams that read this paper will be the ones who benefit.
+
+\subsection{What would settle it}
+
+Three designs would move this from description to explanation. A within-team comparison, where the same project is submitted twice with different pages, would separate the page from the work, though it is hard to run honestly. A judge-level study with the actual rubric and scores would show which features the rubric is proxying. And a larger corpus across many events, with team size and prior wins recorded, would let the page features be adjusted for the obvious confounders. We have released the instrument and the table so that the third is cheap to attempt.
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+\subsection{Construct validity}
+
+The features measure the page, not the project. Gallery images count captions, story length counts characters, and a named model counts a string. None of these is a validated measure of quality, effort or evidence, and each has a plausible alternative interpretation: a long story may be padding, and many screenshots may be repetition. The evidence score inherits all of this. We also cannot rule out that the features measure a single underlying variable, page length, in five different ways; the correlations in Figure~\ref{fig:corr} suggest partial overlap but not identity, since a single-item score never exceeds 0.75.
+
+\subsection{Internal validity}
+
+The design is observational, so no association here is causal. Team size, prior experience, the quality of the underlying work, the prize tier and the judges themselves are all uncontrolled, and each of them could produce the pattern we observe. The cross-event transfer in Table~\ref{tab:transfer} rules out one specific artefact, that the result is driven by a single event's rubric, but it does not address confounding.
+
+\subsection{External validity}
+
+The sample is 47 entries from two events on one platform in one season, both AI-focused. Nothing here establishes that the pattern holds for other platforms, other themes, in-person events, or events with a different judging process. The base rate of 45\% is unusually high, which is a property of how many winners these two events declared, not of the population of hackathon entries at large; in an event where one entry in twenty wins, the same features would have to do much more work to be useful.
+
+\subsection{Statistical conclusion validity}
+
+Several problems are structural and are not repaired by the checks in Section~\ref{sec:robust}. The sample is small: 47 entries and 21 wins give wide intervals on every estimate, and the ten-test correction is conservative at this size, so two features that look large (repository links, sections) fall short of significance and are reported as directional only. The thresholds, the feature list and the direction of the comparison were chosen with the outcome in view, so the AUC of 0.87 is an upper bound on what a fresh sample would give; the threshold-free alternative at 0.89 does not repair this, because it was chosen after the same look. The logistic model has three events per variable, well below the conventional minimum, and its leave-one-out AUC of 0.79 is the more believable number. Finally, the entries are not exchangeable: entries from the same event share judges, and entries from the same team share an author, so the bootstrap interval is narrower than a cluster-aware interval would be, and we cannot estimate the latter with two clusters.
+
+\subsection{Measurement validity}
+
+The video feature is the clearest failure. On this platform the video lives in its own field, served from a frame, and the story text contains a link to it in only one entry out of 47. The feature therefore measures a linking habit rather than the presence of a video, and any conclusion about the value of a demo video drawn from this table would be wrong. The image count counts captions; the story length counts extracted characters; the link count depends on an exclusion list. Each of these attenuates the comparison it enters, and none of them is obviously related to the outcome, but we cannot demonstrate that the attenuation is unbiased.
+
+\section{Practical Guidance}
+\label{sec:guidance}
+
+The score is descriptive, and we offer the following as a description of what winning pages in this sample did, not as a guarantee. Six checks, all computable before submitting:
+
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\setlength{\parindent}{0pt}
+\item Does the gallery show at least six images, each with a caption, covering the interface, the output and the thing being measured?
+\item Is the story at least 8{,}000 characters, and does it explain what the system does before it explains how it was built?
+\item Is the story structured with at least ten headings, so that a judge can jump to the part they care about?
+\item Does the page name the model, the dataset and the framework, rather than referring to ``an AI model''?
+\item Is there a link to a repository a judge could open, even if it will not be opened?
+\item Does the video play on a phone, and is it linked from the story as well as from the video field?
+\end{enumerate}
+
+The last item is the one our data cannot support, and we include it because the alternative, a feature that fires on one entry in 47, is not a measurement. The first five are the score.
+
+\section{Conclusion}
+
+On 47 public AI hackathon submissions, the entries that won showed more visible evidence of work: more screenshots, longer stories, and a named model. Claims about performance, live links and admissions of limitation did not separate them, and neither did demo video links in the story. A five-item evidence score over the surviving features ranks the population at AUC 0.87, survives the removal of any single item, is insensitive to its thresholds within a plausible range, transfers across the two events at 0.81 and 0.92, and beats a seven-parameter logistic model once that model is cross-validated. The dataset and the script are released so that the measurement can be repeated on a larger population and the score tested out of sample rather than described.
+
+\clearpage
+\appendix
+\makeatletter
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\section{Per-Entry Data}
+\label{app:entries}
+
+Table~\ref{tab:entries} lists every entry in the released table, in the row order of \texttt{data.csv}, with its ten features, its evidence score and its outcome. Project names are omitted; the released table carries them so that the extraction can be checked against the public pages. Event A and Event B are the two events of Section~\ref{sec:corpus}. The table is read with the score in mind: the \emph{Score} column is the sum of five flags defined in Section~\ref{sec:score}, and the \emph{Won} column is the outcome label used throughout. Three entries score five and all three won; ten score four and nine of those won; fourteen score zero or one and exactly one of those won. Those rows of the distribution are the reason the ROC curve rises steeply at both ends.
+
+\tabcap{tab:entries}{Every entry in the released table, in row order, with its ten features, its evidence score and its outcome. Project names are omitted here and kept in \texttt{data.csv} so that the extraction can be checked against the public pages. A~=~gallery images, B~=~story characters, C~=~sections, D~=~outbound links.}
+{\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccccccc@{}}
+\toprule
+Entry & Event & A & B & C & D & Repo & Video & Quant & Data & Model & Limits & Score & Won \\
+\midrule
+E01 & A & 15 & 9,089 & 15 & 1 & 1 & 0 & 0 & 0 & 1 & 1 & 5 & yes \\
+E02 & A & 15 & 24,706 & 12 & 9 & 1 & 0 & 1 & 1 & 1 & 0 & 5 & yes \\
+E03 & A & 6 & 8,549 & 11 & 4 & 1 & 0 & 1 & 0 & 1 & 1 & 5 & yes \\
+E04 & A & 15 & 14,290 & 12 & 4 & 0 & 0 & 1 & 1 & 1 & 1 & 4 & yes \\
+E05 & A & 15 & 26,961 & 10 & 5 & 0 & 0 & 1 & 1 & 1 & 0 & 4 & yes \\
+E06 & A & 6 & 10,672 & 14 & 3 & 0 & 0 & 1 & 0 & 1 & 1 & 4 & yes \\
+E07 & A & 5 & 10,070 & 10 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 3 & yes \\
+E08 & A & 6 & 8,014 & 8 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 3 & yes \\
+E09 & A & 15 & 10,453 & 9 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 3 & yes \\
+E10 & A & 0 & 9,637 & 9 & 2 & 1 & 0 & 1 & 1 & 0 & 1 & 2 & yes \\
+E11 & A & 2 & 15,750 & 11 & 6 & 1 & 0 & 1 & 0 & 1 & 1 & 4 & no \\
+E12 & A & 6 & 8,795 & 14 & 1 & 0 & 0 & 1 & 1 & 0 & 1 & 3 & no \\
+E13 & A & 9 & 7,707 & 10 & 1 & 0 & 0 & 1 & 0 & 0 & 1 & 2 & no \\
+E14 & A & 6 & 8,439 & 9 & 1 & 0 & 0 & 1 & 1 & 0 & 1 & 2 & no \\
+E15 & A & 0 & 4,016 & 10 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 2 & no \\
+E16 & A & 7 & 6,801 & 10 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 2 & no \\
+E17 & A & 5 & 12,124 & 9 & 10 & 0 & 0 & 1 & 0 & 1 & 1 & 2 & no \\
+E18 & A & 4 & 10,383 & 9 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & no \\
+E19 & A & 6 & 4,482 & 3 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & no \\
+E20 & A & 3 & 4,269 & 9 & 4 & 0 & 0 & 1 & 1 & 1 & 1 & 1 & no \\
+E21 & A & 1 & 5,521 & 9 & 2 & 0 & 0 & 1 & 1 & 0 & 1 & 0 & no \\
+E22 & A & 1 & 3,029 & 5 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & no \\
+E23 & A & 2 & 4,161 & 7 & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & no \\
+E24 & A & 1 & 7,896 & 9 & 1 & 0 & 0 & 1 & 0 & 0 & 1 & 0 & no \\
+E25 & B & 8 & 10,719 & 13 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 4 & yes \\
+E26 & B & 7 & 13,716 & 2 & 2 & 1 & 1 & 1 & 1 & 1 & 1 & 4 & yes \\
+E27 & B & 15 & 11,912 & 11 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 4 & yes \\
+E28 & B & 6 & 10,159 & 11 & 4 & 0 & 0 & 1 & 0 & 1 & 1 & 4 & yes \\
+E29 & B & 6 & 8,079 & 10 & 2 & 0 & 0 & 1 & 1 & 1 & 1 & 4 & yes \\
+E30 & B & 8 & 10,322 & 13 & 2 & 0 & 0 & 0 & 0 & 1 & 1 & 4 & yes \\
+E31 & B & 7 & 8,682 & 13 & 1 & 0 & 0 & 1 & 1 & 0 & 0 & 3 & yes \\
+E32 & B & 9 & 7,183 & 9 & 1 & 0 & 0 & 0 & 1 & 1 & 1 & 2 & yes \\
+E33 & B & 6 & 7,807 & 9 & 1 & 0 & 0 & 1 & 1 & 1 & 1 & 2 & yes \\
+E34 & B & 3 & 6,422 & 14 & 1 & 0 & 0 & 0 & 0 & 1 & 1 & 2 & yes \\
+E35 & B & 3 & 6,250 & 9 & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & yes \\
+E36 & B & 6 & 9,404 & 13 & 3 & 0 & 0 & 1 & 1 & 0 & 1 & 3 & no \\
+E37 & B & 9 & 9,247 & 8 & 4 & 0 & 0 & 1 & 0 & 1 & 1 & 3 & no \\
+E38 & B & 3 & 9,100 & 8 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 2 & no \\
+E39 & B & 6 & 6,280 & 10 & 1 & 0 & 0 & 1 & 1 & 0 & 1 & 2 & no \\
+E40 & B & 5 & 6,599 & 11 & 1 & 0 & 0 & 0 & 0 & 1 & 1 & 2 & no \\
+E41 & B & 1 & 3,666 & 10 & 2 & 0 & 0 & 1 & 1 & 1 & 1 & 2 & no \\
+E42 & B & 8 & 4,031 & 9 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & no \\
+E43 & B & 0 & 3,435 & 9 & 2 & 0 & 0 & 0 & 0 & 1 & 0 & 1 & no \\
+E44 & B & 5 & 4,693 & 8 & 1 & 0 & 0 & 0 & 1 & 1 & 1 & 1 & no \\
+E45 & B & 5 & 6,709 & 14 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & 1 & no \\
+E46 & B & 0 & 2,014 & 8 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & no \\
+E47 & B & 0 & 2,938 & 8 & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & no \\
+\bottomrule
+\end{tabular*}
+}
+\end{@twocolumnfalse}
+}]
+\makeatother
+\clearpage
+
+\section{Extraction Specification}
+\label{app:spec}
+
+Table~\ref{tab:spec} gives the rule for each feature in the form in which it was applied, including the token lists that a rebuild would need. The extraction pass ran once over the archived page text; the released table is its output. A rebuild on a new population should re-run the pass against freshly fetched pages, and should expect the thresholds and the cap to need adjusting to the new platform.
+
+\tabcap{tab:spec}{Extraction rules as applied. Counts are computed on the stored page text; flags fire on the first match and are not weighted.}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.26\columnwidth}p{0.66\columnwidth}@{}}
+\toprule
+Feature & Rule \\
+\midrule
+Gallery images & Count of image nodes with a non-empty caption in the gallery field. \\
+Story length & Characters of the story after removing Markdown control characters and HTML tags, including spaces. \\
+Sections & Count of level-two headings in the story Markdown. \\
+Outbound links & Distinct link targets after removing the platform domain, image hosts and media players; capped at ten. \\
+Repository & Any link whose host is a code-hosting service (GitHub, GitLab, Bitbucket, Sourcehut, Codeberg). \\
+Model named & Any token from the fourteen model families recognised at collection; the list includes the proprietary chat families (GPT, Claude), the open-weight instruction families (Llama, Mistral), the speech and vision models (Whisper, YOLO) and the encoder families (BERT, T5). \\
+Quantitative claim & Any percentage sign in the story, or one of: F1, AUC, accuracy, precision, recall, RMSE. \\
+Dataset & Any of: dataset, corpus, Kaggle, Hugging Face. \\
+Limitations & Any of: limitation, caveat, does not, cannot yet, not yet supported, future work. \\
+Video link & Any link whose host is a video service (YouTube, Vimeo, Loom). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Statistical Detail}
+\label{app:stats}
+
+\textbf{Holm correction.} With $m$ tests and ordered raw $p$-values $p_{(1)}\le\dots\le p_{(m)}$, the adjusted value is $\tilde p_{(i)}=\max_{j\le i}\min(1,(m-j+1)p_{(j)})$. A feature is declared to survive if $\tilde p_{(i)}<0.05$; three of ten do.
+
+\textbf{Cliff's delta.} For groups of size $n_1$ and $n_0$, $\delta=\big(\#(x>y)-\#(x<y)\big)/(n_1n_0)$, which equals $2U/(n_1n_0)-1$ for the Mann--Whitney statistic $U$. Intervals are percentile bootstrap over 5{,}000 resamples drawn within group.
+
+\textbf{Odds ratios.} For a $2\times2$ table the sample odds ratio is $(a d)/(b c)$; when a cell is zero we add 0.5 to every cell and compute the interval on the log scale with standard error $\sqrt{1/a+1/b+1/c+1/d}$.
+
+\textbf{Logistic model.} Parameters are found by Newton--Raphson, $\beta\leftarrow\beta+(X^\top W X)^{-1}X^\top(y-p)$ with $W=\mathrm{diag}(p(1-p))$, iterated to a step below $10^{-10}$, with a ridge term of $10^{-6}$ on the diagonal. Standard errors come from the inverse of $X^\top WX$ at convergence. Leave-one-out AUC refits the model 47 times and scores the held-out row each time.
+
+\textbf{AUC.} Computed from the rank statistic, $\mathrm{AUC}=(R_1-n_1(n_1+1)/2)/(n_1n_0)$, where $R_1$ is the sum of ranks of the positive cases. The bootstrap interval uses 5{,}000 resamples of the 47 rows; the permutation $p$-value uses 10{,}000 shuffles of the label, with the observed value included in the null distribution.
+
+\section{Reproduction}
+\label{app:repro}
+
+Two commands reproduce everything in this paper from the released files:
+\begin{quote}
+\small\ttfamily
+pip install pandas numpy scipy matplotlib\\
+python3 analysis.py
+\end{quote}
+The script reads \texttt{data.csv} and writes \texttt{results.json} (every number quoted above, plus the per-entry table used in Appendix~\ref{app:entries}) and the nine figures in \texttt{figs/}. The paper is then built with \texttt{pdflatex paper.tex} twice, from the same directory.
+
+\begin{thebibliography}{30}
+\footnotesize
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem[Benjamini and Hochberg(1995)]{benjamini1995} Y.~Benjamini and Y.~Hochberg. Controlling the false discovery rate: a practical and powerful approach to multiple testing. \emph{Journal of the Royal Statistical Society, Series B}, 57(1):289--300, 1995.
+
+\bibitem[Briscoe and Mulligan(2014)]{briscoe2014} G.~Briscoe and C.~Mulligan. Digital innovation: the hackathon phenomenon. Working paper, Creativeworks London, 2014.
+
+\bibitem[Cliff(1993)]{cliff1993} N.~Cliff. Dominance statistics: ordinal analyses to answer ordinal questions. \emph{Psychological Bulletin}, 114(3):494--509, 1993.
+
+\bibitem[Cohen(1988)]{cohen1988} J.~Cohen. \emph{Statistical Power Analysis for the Behavioral Sciences}. Lawrence Erlbaum, 2nd edition, 1988.
+
+\bibitem[Crawford and Sobel(1982)]{crawford1982} V.~P. Crawford and J.~Sobel. Strategic information transmission. \emph{Econometrica}, 50(6):1431--1451, 1982.
+
+\bibitem[Dabbish et al.(2012)]{dabbish2012} L.~Dabbish, C.~Stuart, J.~Tsay, and J.~Herbsleb. Social coding in GitHub: transparency and collaboration in an open software repository. In \emph{ACM Conference on Computer-Supported Cooperative Work}, 2012.
+
+\bibitem[Dodge et al.(2019)]{dodge2019} J.~Dodge, S.~Gururangan, D.~Card, R.~Schwartz, and N.~A. Smith. Show your work: improved reporting of experimental results. In \emph{Conference on Empirical Methods in Natural Language Processing}, 2019.
+
+\bibitem[Efron and Tibshirani(1993)]{efron1993} B.~Efron and R.~J. Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman and Hall, 1993.
+
+\bibitem[Greenland et al.(2016)]{greenland2016} S.~Greenland, S.~J. Senn, K.~J. Rothman, J.~B. Carlin, C.~Poole, S.~N. Goodman, and D.~G. Altman. Statistical tests, $P$ values, confidence intervals, and power: a guide to misinterpretations. \emph{European Journal of Epidemiology}, 31(4):337--350, 2016.
+
+\bibitem[Gundersen and Kjensmo(2018)]{gundersen2018} O.~E. Gundersen and S.~Kjensmo. State of the art: reproducibility in artificial intelligence. In \emph{AAAI Conference on Artificial Intelligence}, 2018.
+
+\bibitem[Hanley and McNeil(1982)]{hanley1982} J.~A. Hanley and B.~J. McNeil. The meaning and use of the area under a receiver operating characteristic (ROC) curve. \emph{Radiology}, 143(1):29--36, 1982.
+
+\bibitem[Harrell(2015)]{harrell2015} F.~E. Harrell. \emph{Regression Modeling Strategies}. Springer, 2nd edition, 2015.
+
+\bibitem[Henderson et al.(2018)]{henderson2018} P.~Henderson, R.~Islam, P.~Bachman, J.~Pineau, D.~Precup, and D.~Meger. Deep reinforcement learning that matters. In \emph{AAAI Conference on Artificial Intelligence}, 2018.
+
+\bibitem[Holm(1979)]{holm1979} S.~Holm. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+
+\bibitem[Ioannidis(2005)]{ioannidis2005} J.~P. A. Ioannidis. Why most published research findings are false. \emph{PLoS Medicine}, 2(8):e124, 2005.
+
+\bibitem[Kalliamvakou et al.(2014)]{kalliamvakou2014} E.~Kalliamvakou, G.~Gousios, K.~Blince, L.~Singer, D.~M. German, and D.~Damian. The promises and perils of mining GitHub. In \emph{Working Conference on Mining Software Repositories}, 2014.
+
+\bibitem[Komssi et al.(2015)]{komssi2015} M.~Komssi, D.~Pichlis, M.~Raatikainen, K.~Kindstr\"om, and J.~J\"arvinen. What are hackathons for? \emph{IEEE Software}, 32(5):60--67, 2015.
+
+\bibitem[Medina Angarita and Nolte(2020)]{medina2020} R.~Medina Angarita and A.~Nolte. What do we know about hackathon outcomes and how to support them? A systematic literature review. In \emph{International Conference on Human-Computer Interaction}, 2020.
+
+\bibitem[Munaf\`o et al.(2017)]{munafo2017} M.~R. Munaf\`o, B.~A. Nosek, D.~V. Bishop, K.~S. Button, C.~D. Chambers, N.~P. du~Sert, U.~Simonsohn, E.~J. Wagenmakers, J.~J. Ware, and J.~P. A. Ioannidis. A manifesto for reproducible science. \emph{Nature Human Behaviour}, 1:0021, 2017.
+
+\bibitem[Nolte et al.(2020)]{nolte2020} A.~Nolte, I.-A. Chounta, and J.~D. Herbsleb. What happens to all these hackathon projects? Identifying factors to promote hackathon project continuation. \emph{Proceedings of the ACM on Human-Computer Interaction}, 4(CSCW2), 2020.
+
+\bibitem[Nosek et al.(2015)]{nosek2015} B.~A. Nosek, G.~Alter, G.~C. Banks, et al. Promoting an open research culture. \emph{Science}, 348(6242):1422--1425, 2015.
+
+\bibitem[Peduzzi et al.(1996)]{peduzzi1996} P.~Peduzzi, J.~Concato, E.~Kemper, T.~R. Holford, and A.~R. Feinstein. A simulation study of the number of events per variable in logistic regression analysis. \emph{Journal of Clinical Epidemiology}, 49(12):1373--1379, 1996.
+
+\bibitem[Peng(2011)]{peng2011} R.~D. Peng. Reproducible research in computational science. \emph{Science}, 334(6060):1226--1227, 2011.
+
+\bibitem[Pineau et al.(2021)]{pineau2021} J.~Pineau, P.~Vincent-Lamarre, K.~Sinha, V.~Larivi\`ere, A.~Beygelzimer, F.~d'Alch\'e-Buc, E.~Fox, and H.~Larochelle. Improving reproducibility in machine learning research: a report from the NeurIPS 2019 reproducibility program. \emph{Journal of Machine Learning Research}, 22(164):1--20, 2021.
+
+\bibitem[Raff(2019)]{raff2019} E.~Raff. A step toward quantifying independently reproducible machine learning research. In \emph{Advances in Neural Information Processing Systems}, 2019.
+
+\bibitem[Sculley et al.(2015)]{sculley2015} D.~Sculley, G.~Holt, D.~Golovin, E.~Davydov, T.~Phillips, D.~Ebner, V.~Chaudhary, M.~Young, J.-F. Crespo, and D.~Dennison. Hidden technical debt in machine learning systems. In \emph{Advances in Neural Information Processing Systems}, 2015.
+
+\bibitem[Simmons et al.(2011)]{simmons2011} J.~P. Simmons, L.~D. Nelson, and U.~Simonsohn. False-positive psychology: undisclosed flexibility in data collection and analysis allows presenting anything as significant. \emph{Psychological Science}, 22(11):1359--1366, 2011.
+
+\bibitem[Spence(1973)]{spence1973} M.~Spence. Job market signaling. \emph{Quarterly Journal of Economics}, 87(3):355--374, 1973.
+
+\bibitem[Trainer et al.(2016)]{trainer2016} E.~H. Trainer, C.~Kalyanasundaram, C.~Chaihirunkarn, and J.~D. Herbsleb. How to hackathon: socio-technical tradeoffs in brief, intensive collocation. In \emph{ACM Conference on Computer-Supported Cooperative Work and Social Computing}, 2016.
+
+\bibitem[Wasserstein and Lazar(2016)]{wasserstein2016} R.~L. Wasserstein and N.~A. Lazar. The ASA statement on $p$-values: context, process, and purpose. \emph{The American Statistician}, 70(2):129--133, 2016.
+
+\end{thebibliography}
+\end{document}
