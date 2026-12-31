@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Logistic regression of the winner label on the standardised features
+plus an indicator for AI-themed events. In-sample AUC 0.604; grouped held-out
+AUC 0.597 with whole events held out across ten folds. The estimates are
+precise enough to read, and every one of them is small.}
+\label{tab:logit}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Feature & OR & 95\% CI \\
+\midrule
+Gallery images & 1.12 & 1.10--1.13 \\
+Story length & 1.08 & 1.07--1.10 \\
+Technology tags & 1.10 & 1.08--1.12 \\
+Names a model & 0.82 & 0.81--0.84 \\
+Links a repository & 1.12 & 1.10--1.14 \\
+AI-themed event & 0.54 & 0.51--0.56 \\
+\bottomrule
+\end{tabular}
+\end{table}

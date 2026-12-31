@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Permutation importance in the page-plus-event gradient-boosting
+model: the fall in AUC on a held-out fold when one column is shuffled. Only
+four columns move the number by more than a thousandth, and all four are page
+features.}
+\label{tab:importance}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Column & Drop in AUC \\
+\midrule
+num images in submission & 0.0417 \\
+description word count & 0.0174 \\
+has live demo link & 0.0171 \\
+team size & 0.0083 \\
+description has whats next & 0.0017 \\
+\bottomrule
+\end{tabular}
+\end{table}

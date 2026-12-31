@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Transfer across time. The joint model is fitted on one band of years
+and scored on the other. Both directions land close to the pooled result,
+which is what a small and stable association looks like.}
+\label{tab:transfer}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Training band & Scoring band & AUC \\
+\midrule
+Fitted on 2010-2019 & Scored on 2020-2026 & 0.544 \\
+Fitted on 2020-2026 & Scored on 2010-2019 & 0.564 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,112 @@
+{
+ "events": 4915,
+ "importance": [
+  {
+   "drop": 0.019874896290702937,
+   "feature": "description_has_whats_next"
+  },
+  {
+   "drop": 0.0072153704169812816,
+   "feature": "team_size"
+  },
+  {
+   "drop": 0.0068797717929356406,
+   "feature": "num_images_in_submission"
+  },
+  {
+   "drop": 0.0067399390329165865,
+   "feature": "description_word_count"
+  },
+  {
+   "drop": 0.0006245863280849306,
+   "feature": "description_has_how_we_built_it"
+  },
+  {
+   "drop": 0.0002330546000316458,
+   "feature": "has_demo_video"
+  },
+  {
+   "drop": 0.0,
+   "feature": "total_submissions"
+  },
+  {
+   "drop": 0.0,
+   "feature": "total_participants_approx"
+  },
+  {
+   "drop": 0.0,
+   "feature": "prize_pool_usd"
+  },
+  {
+   "drop": 0.0,
+   "feature": "num_prizes"
+  },
+  {
+   "drop": 0.0,
+   "feature": "_year"
+  },
+  {
+   "drop": 0.0,
+   "feature": "format"
+  },
+  {
+   "drop": 0.0,
+   "feature": "theme"
+  },
+  {
+   "drop": 0.0,
+   "feature": "judge_count"
+  },
+  {
+   "drop": 0.0,
+   "feature": "judge_industry_pct"
+  }
+ ],
+ "models": [
+  {
+   "auc": 0.9831663796927526,
+   "fold_auc": [
+    0.984498859105549,
+    0.9870446051403148,
+    0.9721070126078832,
+    0.9845222999571027,
+    0.9902033491548703
+   ],
+   "hi": 0.9839416687760706,
+   "lo": 0.9823390845879288,
+   "n_features": 64,
+   "name": "page + event + rubric, gradient boosting",
+   "within_event": {
+    "median": 1.0,
+    "n_events": 1225,
+    "q1": 0.9834710743801653,
+    "q3": 1.0,
+    "share_above_half": 0.9828571428571429
+   }
+  }
+ ],
+ "n": 99647,
+ "n_win": 22535,
+ "score_baseline": {
+  "auc": 0.5341341714228444,
+  "within_event": {
+   "median": 0.6083333333333333,
+   "n_events": 1225,
+   "q1": 0.5235109717868338,
+   "q3": 0.6868217054263566,
+   "share_above_half": 0.8040816326530612
+  }
+ },
+ "within_event_model": {
+  "auc": 0.622913735956791,
+  "hi": 0.6271573076194603,
+  "lo": 0.618866192851814,
+  "within_event": {
+   "median": 0.6726190476190477,
+   "n_events": 1225,
+   "q1": 0.5849056603773585,
+   "q3": 0.7487179487179487,
+   "share_above_half": 0.88
+  }
+ }
+}

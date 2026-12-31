@@ -1,65 +1,39 @@
-# Winning AI Hackathon Submissions: A 47-Entry Audit
+# What predicts a winning hackathon submission?
 
-**Paper:** [paper.pdf](https://garvitofficial.github.io/papertrail/paper.pdf) &nbsp;·&nbsp; **Data:** [data.csv](data.csv) &nbsp;·&nbsp; **Analysis:** [analysis.py](analysis.py)
+An audit of 99,647 public hackathon submissions from 4,915 events between 2010 and 2026, with a model that separates what the page tells you from what the event tells you.
 
-![paper](https://img.shields.io/badge/paper-PDF-a8330d) ![entries](https://img.shields.io/badge/entries-47-1b1b1b) ![winners](https://img.shields.io/badge/winners-21-b9b3a4) ![figures](https://img.shields.io/badge/figures-9-1b1b1b) ![python](https://img.shields.io/badge/python-3.10+-a8330d)
+**Paper:** `paper.pdf` · **Data:** `derived.csv` · **Code:** `analysis.py`, `model.py`
 
-What a winning AI hackathon project page shows that the rest do not. Forty-seven public submissions to two AI-focused online hackathons, ten page-level features extracted by rule, twenty-one winners, and every number in the paper regenerated from one CSV by one script.
+## The result in three lines
 
-![Evidence score by outcome](figs/fig_score.png)
+- **The page carries a small, real signal.** Submission-time page features rank the pooled population at AUC 0.603 (0.599–0.607), and inside events at a median of 0.628, rising to 0.673 when the model is asked to rank entries within an event.
+- **Most of the predictability is the event, not the page.** Adding event metadata lifts the pooled AUC to 0.735 but moves the within-event number by 0.03. It is a good event picker with a modest page signal attached.
+- **Two negative results.** A ten-flag score from an earlier 47-entry pilot does not transport (0.534 against 0.868, with its strongest flag reversing), and the corpus's rubric columns are outcome-derived — they produce a within-event AUC of exactly 1.000, so they are named and dropped.
 
-## What it finds
+## Reproducing it
 
-- **Three features separate the winners after correction for ten tests.** Gallery images (median 7 against 4.5, Holm-adjusted *p* = 0.007), story length (10,070 characters against 6,439, *p* = 0.003), and naming the model that was used (86% against 42%, *p* = 0.023).
-- **Seven do not.** Quantitative performance claims, statements of limitations, dataset mentions, outbound links, live demo links and demo video links carry no signal. Claims and caveats are present in four entries out of five, in winners and losers alike.
-- **A five-item evidence score ranks the population at AUC 0.87** (bootstrap interval 0.75–0.96, permutation *p* < 10⁻⁴). Removing any single item costs at most four points of AUC, moving the three thresholds over a plausible grid keeps it between 0.84 and 0.90, and a model fitted on one event and scored on the other reaches 0.81–0.92.
-
-## What is here
-
-| File | Contents |
-| --- | --- |
-| `paper.pdf` | The paper: 17 pages, two columns, 9 figures, 10 tables, appendices |
-| `paper.tex` | LaTeX source of the paper |
-| `data.csv` | One row per submission: ten features, the event, the outcome |
-| `analysis.py` | Every statistic and every figure in the paper, from `data.csv` |
-| `results.json` | Output of the script: tests, effect sizes, intervals, ablations |
-| `figs/` | The nine figures the paper uses |
-
-## Reproducing the numbers
-
-```
-pip install pandas numpy scipy matplotlib
-python3 analysis.py
+```bash
+pip install numpy pandas scipy matplotlib scikit-learn pyarrow
+python3 analysis.py        # descriptive results, the ten-flag score, figures -> results.json
+python3 model.py core      # page and page+event models -> model_results.json
+python3 model.py rubric    # the leakage screen -> model_results_rubric.json
+python3 make_tables.py     # tables for the paper
+python3 make_model_tables.py
+pdflatex paper.tex && pdflatex paper.tex
 ```
 
-That reads `data.csv` and writes `results.json`, the appendix table in `tables/`, and the nine figures in `figs/` (the table is already inlined in `paper.tex`, so the paper builds without re-running the script). Nothing in the paper is hand-entered; the script takes the table and produces every number quoted in the text. The paper is then built with `pdflatex paper.tex` twice.
+Every number in the paper is read from `results.json` or `model_results*.json`. Nothing is hand-entered.
 
-## How the measurement works
+## Validation
 
-```mermaid
-flowchart LR
-    A[Public project gallery<br/>47 pages] --> B[Fetch once<br/>store page text]
-    B --> C[Ten extraction rules<br/>counts and flags]
-    C --> D[data.csv<br/>47 x 10 + outcome]
-    D --> E[Tests, Holm, logistic, score]
-    E --> F[results.json<br/>figures, tables]
-```
+All models use event-grouped cross-validation with five folds: whole events are held out, never single rows, because rows inside an event share judges and a rubric and the same project page can appear under more than one event. Every model is reported twice — a pooled AUC and the median AUC inside events — because the gap between the two is where the finding lives.
 
-Every feature is read from the public project page: gallery images, story length, section count, outbound links, a repository link, a named model, a quantitative claim, a dataset mention, a statement of limitations, and a video link. Counts are compared with a Mann–Whitney *U* test and Cliff's delta, flags with a Fisher exact test and an odds ratio, and the family of ten tests is corrected with Holm. The joint model is a logistic regression with an event fixed effect. The evidence score gives one point each for six or more images, 8,000 or more characters of story, ten or more sections, a named model and a linked repository.
+## Data
 
-## Robustness
+`derived.csv` is one row per distinct project page: a source URL, the label, a normalised place, ten page features as counts and booleans, and event-level aggregates. No project prose, no images, no author names, no team identities, no contact details.
 
-| Check | Result |
-| --- | --- |
-| Ablation, one item removed | AUC 0.82–0.87 |
-| One item alone | AUC 0.60–0.75 |
-| Thresholds moved over a plausible grid | AUC 0.84–0.90 |
-| Threshold-free standardised mean | AUC 0.89 |
-| Bootstrap interval, 5,000 resamples | 0.75–0.96 |
-| Permutation test, 10,000 shuffles | *p* < 10⁻⁴ |
-| Cross-event transfer | AUC 0.81 and 0.92 |
-| Leave-one-out on the joint model | AUC 0.79 |
+Released under CC BY 4.0, derived from the openly licensed corpus `xenosaac/alphahack-devpost` (CC BY 4.0), which is credited here and in the dataset card. The build drops repeated source URLs (2,035 rows, 2.0%), normalises the prize records into a place field, hashes event identifiers and computes the four text flags by keyword rule.
 
-## Limits
+## Authors
 
-47 entries, two events, one platform, one season. The design is observational and makes no causal claim. The features measure the page, not the quality of the work behind it. The thresholds were chosen after looking at the data, so the reported AUC is an upper bound on what a fresh sample would give; the robustness checks bound that optimism but do not remove it. The video feature reads links in the story text, so a video hosted in the platform's own field is counted as absent, which is why it fires on one entry in 47.
+Garvit Bhardwaj, Sonali Duvesh

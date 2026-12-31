@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Models, all scored by event-grouped cross-validation with whole
+events held out. The pooled AUC is computed on out-of-fold predictions over
+all rows; the within-event column is the median AUC inside events that
+contain both classes and at least twenty rows. The last row is the model with
+the corpus's rubric columns, reported to show why they were dropped rather
+than as a result.}
+\label{tab:models}
+\begin{tabular}{@{}lrcr@{}}
+\toprule
+Model & Features & Pooled AUC & Within-event \\
+\midrule
+Ten-flag evidence score & score & 0.534 & 0.608 \\
+page features, logistic & 12 & 0.603 & 0.628 \\
+page features, gradient boosting & 12 & 0.613 & 0.638 \\
+page + event, logistic & 24 & 0.642 & 0.658 \\
+page + event, gradient boosting & 24 & 0.735 & 0.667 \\
+within-event standardised, logistic & 12 & 0.623 & 0.673 \\
+page + event + rubric (excluded) & 64 & 0.983 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

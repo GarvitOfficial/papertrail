@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Ablation of the evidence score. The full score ranks the pooled
+population at AUC 0.534. Upper block: one item removed. Middle block: one item
+alone. Lower block: two threshold-free alternatives. No combination recovers
+the discrimination the pilot reported.}
+\label{tab:ablation}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Score & AUC \\
+\midrule
+Full score (five items) & 0.534 \\
+\midrule
+Score without gallery images & 0.524 \\
+Score without story length & 0.535 \\
+Score without technology tags & 0.518 \\
+Score without model named & 0.551 \\
+Score without repository link & 0.527 \\
+\midrule
+Gallery images alone & 0.526 \\
+Story length alone & 0.497 \\
+Technology tags alone & 0.537 \\
+Model named alone & 0.468 \\
+Repository link alone & 0.530 \\
+\midrule
+Standardised mean, no thresholds & 0.537 \\
+Surviving features, standardised & 0.537 \\
+\bottomrule
+\end{tabular}
+\end{table}
