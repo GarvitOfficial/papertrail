@@ -1,0 +1,100 @@
+
+=== scene 01 open  (33 words, ~14s) ===
+Winners show more evidence of the work: a repository, pictures of it running, the data they
+used. But the biggest lever is not the page at all. It is the event you enter.
+
+=== scene 02 corpus  (49 words, ~21s) ===
+Ninety-nine thousand six hundred and forty-seven hackathon submissions. Four thousand nine
+hundred and fifteen events, from 2010 to 2026. Twenty-two point six percent of them won. Every
+entry comes from a published, openly licensed corpus, relabelled by us for whether it won. We
+asked what the winners did differently.
+
+=== scene 03 ladder  (47 words, ~20s) ===
+Eight measures separate winners from losers inside their own events: fifty-nine thousand four
+hundred and sixty-eight submissions, across one thousand two hundred and twenty-five events,
+each winner compared with the entries it was actually up against. Here they are one at a time,
+in order of size.
+
+=== scene 04 tags  (34 words, ~15s) ===
+Technology tags. Winners have five at the median, the rest four. In seventy-eight percent of
+events the winner had more, and the standardised difference, zero point four zero, is the
+largest in the pattern.
+
+=== scene 05 story  (40 words, ~17s) ===
+Story length. Winners write two thousand two hundred and seventy-four characters at the median,
+the rest one thousand nine hundred and fifty-four. In eighty percent of events the winner wrote
+more. Longer, not better: this data cannot tell those apart.
+
+=== scene 06 team  (47 words, ~20s) ===
+Team size. Winners are three people at the median, the rest two, and in eighty percent of events
+the winner's team was the larger one. This is not a thing you can put on a page. It is a thing
+about who is on the other side.
+
+=== scene 07 video  (61 words, ~26s) ===
+Now one that looks like nothing. A demo video: fifty-three point seven percent of winners have
+one, fifty-four percent of the rest. Almost identical. But compare entries inside the same event
+and the odds ratio is one point nine seven, holding in sixty-nine percent of events. Odds ratios
+do not pool. On the pooled shares alone you would throw this away.
+
+=== scene 08 images  (28 words, ~12s) ===
+Gallery images. Winners post two at the median, the rest one, and in seventy-two percent of
+events the winner had more. Show the thing working, more than once.
+
+=== scene 09 repo  (42 words, ~18s) ===
+A repository link. Sixty-six point eight percent of winners, fifty-nine point three percent of
+the rest. Odds one point five one, holding in sixty-five percent of events. It is the plainest
+thing on this list to do, and one of the largest.
+
+=== scene 10 quant  (36 words, ~15s) ===
+A quantitative claim. Eighteen point five percent of winners, sixteen point eight percent of the
+rest. Odds one point six six, in sixty percent of events. Modest, and real: saying what you
+measured helps, a little.
+
+=== scene 11 live  (37 words, ~16s) ===
+A live link. Forty-one point five percent of winners, thirty-nine point seven percent of the
+rest. Odds one point three eight, in sixty-two percent of events. The smallest gap in the
+pattern, and it is still there.
+
+=== scene 12 model  (61 words, ~26s) ===
+And one we will not advise on. Thirteen percent of winners name a model, against twenty point
+seven percent of the rest, which looks like a penalty. Inside events the odds ratio is one point
+four eight, pointing the other way. The two disagree, so this one is unstable, and we are not
+going to tell you to hide your model.
+
+=== scene 13 worth  (54 words, ~23s) ===
+That is the pattern. Now what it is worth. On the page alone, a model reaches an AUC of zero
+point six one three. Add the event and it rises to zero point seven three five. Chance is zero
+point five. That is a large jump for metadata that says nothing about the work.
+
+=== scene 14 decomp  (3 words, ~1s) ===
+(existing clip, unchanged)
+
+=== scene 15 inside  (3 words, ~1s) ===
+(existing clip, unchanged)
+
+=== scene 16 leak  (69 words, ~30s) ===
+And then the trap, which is why you can trust the rest. Sixty-four columns in this corpus are
+derived from the outcome itself: whether an entry was a finalist, what it placed, how many
+prizes the event gave. Feed those in and the model reaches zero point nine eight. It is not
+predicting anything. It is reading the answer. We excluded all sixty-four and report the honest
+number instead.
+
+=== scene 17 actions  (65 words, ~28s) ===
+So, three things you can do tomorrow. Link a repository: sixty-six point eight percent of
+winners do, fifty-nine point three percent of the rest. Put two images on the page, not one. And
+write the longer version: two thousand two hundred and seventy-four characters, against one
+thousand nine hundred and fifty-four. None of these is a guarantee. They are the levers the data
+actually shows.
+
+=== scene 18 ceiling  (58 words, ~25s) ===
+The ceiling. The event is the bigger lever, so this is how to compete inside an event, not how
+to guarantee anything. Two entries with identical pages can land differently because one event
+handed out ten prizes and the other handed out two. And this is observational: the label is
+ours, and the corpus is one published collection.
+
+=== scene 19 close  (40 words, ~17s) ===
+So: link your code, show two pictures of it working, write it down properly, and know that the
+room you are in matters more than the page you send. That is what ninety-nine thousand six
+hundred and forty-seven submissions say.
+
+total ~346s (5.8 min at 140 wpm)

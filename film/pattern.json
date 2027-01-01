@@ -1,0 +1,16 @@
+{
+ "source": "within-event pattern block, supplied by the analysis owner (main agent message, 31 Dec 2026 18:42 IST); transcribed verbatim pending the results.json block",
+ "n": 59468,
+ "n_events": 1225,
+ "rows": [
+  {"key": "num_tech_tags", "label": "technology tags", "kind": "count", "w": 5, "l": 4, "d": 0.40, "events": 0.78},
+  {"key": "story_len", "label": "story length", "kind": "count", "w": 2274, "l": 1954, "d": 0.39, "events": 0.80, "unit": "characters"},
+  {"key": "team_size", "label": "team size", "kind": "count", "w": 3, "l": 2, "d": 0.38, "events": 0.80},
+  {"key": "video", "label": "demo video", "kind": "flag", "w": 0.537, "l": 0.540, "or": 1.97, "lo": 1.82, "hi": 2.13, "events": 0.69},
+  {"key": "n_img", "label": "gallery images", "kind": "count", "w": 2, "l": 1, "d": 0.25, "events": 0.72},
+  {"key": "repo_link", "label": "repository link", "kind": "flag", "w": 0.668, "l": 0.593, "or": 1.51, "lo": 1.42, "hi": 1.61, "events": 0.65},
+  {"key": "quant_claim", "label": "quantitative claim", "kind": "flag", "w": 0.185, "l": 0.168, "or": 1.66, "lo": 1.54, "hi": 1.78, "events": 0.60},
+  {"key": "live_link", "label": "live link", "kind": "flag", "w": 0.415, "l": 0.397, "or": 1.38, "lo": 1.30, "hi": 1.46, "events": 0.62}
+ ],
+ "model_named": {"w": 0.130, "l": 0.207, "within_or": 1.48}
+}

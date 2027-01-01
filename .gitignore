@@ -4,3 +4,7 @@ paper.log
 paper.out
 paper.toc
 *.synctex.gz
+
+# Python
+__pycache__/
+*.pyc
